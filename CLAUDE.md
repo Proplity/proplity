@@ -4,7 +4,7 @@
 
 Project context for Claude Code. Read this before making changes.
 
-Proplity is an AI-native rental/property management platform for the Nigerian market. Next.js 16.3.2 (App Router), TypeScript, PostgreSQL 18, Prisma ORM.
+Proplity is an AI-native rental/property management platform for the Nigerian market. Next.js 16.4.6 (App Router), TypeScript, PostgreSQL 18, Prisma ORM.
 
 ---
 
