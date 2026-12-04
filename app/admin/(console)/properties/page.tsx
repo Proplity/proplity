@@ -30,6 +30,7 @@ import { ConfirmDialog } from '@/app/components/ConfirmDialog';
 import { MergeDuplicateModal } from './MergeDuplicateModal';
 import { PropertyReviewDrawer } from './PropertyReviewDrawer';
 import type { Property } from '@/lib/api/types';
+import { propertyPhotos } from '@/lib/propertyPhotos';
 
 const STATUS_META: Record<
   Property['moderationStatus'],
@@ -78,6 +79,23 @@ export function getApprovedDate(property: Property): string | null {
   return null;
 }
 
+// The listing's first photo, or a building icon when it has none.
+function Cover({ property, className }: { property: Property; className: string }) {
+  const [url] = propertyPhotos(property);
+  return (
+    <div
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-blue-100 text-blue-700 ${className}`}
+    >
+      {url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- uploads are served through the file gateway
+        <img src={url} alt={`${property.name} photo`} className="h-full w-full object-cover" />
+      ) : (
+        <Building2 className="h-5 w-5" />
+      )}
+    </div>
+  );
+}
+
 export default function AdminPropertiesPage() {
   const router = useRouter();
   const { data: everyProperty, loading, error, refetch } = useMyProperties();
@@ -87,7 +105,9 @@ export default function AdminPropertiesPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<(typeof ALL_STATUSES)[number]>('PENDING_REVIEW');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
-  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
+  // Only the id is kept, so the side panel always shows the latest copy from the list.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedProperty = everyProperty.find((p) => p.id === selectedId) ?? null;
   const [mergeCandidate, setMergeCandidate] = useState<Property | null>(null);
   const [unmergingId, setUnmergingId] = useState<string | null>(null);
   const [unmergeTargetProperty, setUnmergeTargetProperty] = useState<Property | null>(null);
@@ -371,9 +391,7 @@ export default function AdminPropertiesPage() {
 
                       {/* Property Title & Address */}
                       <div className="mb-4 flex items-start gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-                          <Building2 className="h-5 w-5" />
-                        </div>
+                        <Cover property={property} className="h-14 w-14" />
                         <div className="min-w-0">
                           <h3 className="line-clamp-1 text-base font-bold text-gray-900">
                             {property.name}
@@ -437,7 +455,7 @@ export default function AdminPropertiesPage() {
                     {/* Card Actions Footer */}
                     <div className="flex items-center gap-2 border-t border-gray-100 pt-3">
                       <button
-                        onClick={() => setSelectedProperty(property)}
+                        onClick={() => setSelectedId(property.id)}
                         className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-blue-600 bg-blue-50 py-2.5 text-xs font-bold text-blue-700 transition-all hover:bg-blue-100 active:scale-[0.99]"
                       >
                         {awaitingReview(property) && !isMerged ? 'Review' : 'Review Details'}
@@ -533,9 +551,7 @@ export default function AdminPropertiesPage() {
                     <tr key={property.id} className="transition-colors hover:bg-gray-50/80">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-                            <Building2 className="h-4 w-4" />
-                          </div>
+                          <Cover property={property} className="h-10 w-10" />
                           <div>
                             <p className="flex items-center gap-2 font-semibold text-gray-900">
                               {property.name}
@@ -595,7 +611,7 @@ export default function AdminPropertiesPage() {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
                           <button
-                            onClick={() => setSelectedProperty(property)}
+                            onClick={() => setSelectedId(property.id)}
                             className="rounded-lg border border-blue-600 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-100"
                           >
                             {awaitingReview(property) && !isMerged ? 'Review' : 'View'}
@@ -647,10 +663,9 @@ export default function AdminPropertiesPage() {
       {selectedProperty && (
         <PropertyReviewDrawer
           property={selectedProperty}
-          onClose={() => setSelectedProperty(null)}
-          onUpdated={() => {
-            refetch();
-          }}
+          key={selectedProperty.id}
+          onClose={() => setSelectedId(null)}
+          onUpdated={refetch}
         />
       )}
 

@@ -1,10 +1,11 @@
 // How a payment frequency reads on screen. The stored values are ANNUAL, BI_ANNUAL, QUARTERLY and
-// MONTHLY; people read "per year", never "per annual". Agreement text uses "per annum" separately.
-const PER: Record<string, string> = {
-  ANNUAL: 'year',
-  BI_ANNUAL: '6 months',
-  QUARTERLY: 'quarter',
-  MONTHLY: 'month',
+// MONTHLY. A yearly amount reads "p.a."; the others read "/month" and so on. Agreement text spells
+// "per annum" out, separately.
+const SUFFIX: Record<string, string> = {
+  ANNUAL: ' p.a.',
+  BI_ANNUAL: '/6 months',
+  QUARTERLY: '/quarter',
+  MONTHLY: '/month',
 };
 
 const NAME: Record<string, string> = {
@@ -14,9 +15,9 @@ const NAME: Record<string, string> = {
   MONTHLY: 'Monthly',
 };
 
-/** The word after "per" / "/": year, 6 months, quarter or month. Defaults to year. */
-export function perFrequency(freq?: string | null): string {
-  return PER[(freq ?? 'ANNUAL').toUpperCase()] ?? 'year';
+/** What follows an amount: " p.a.", "/6 months", "/quarter" or "/month". Defaults to yearly. */
+export function rentPeriod(freq?: string | null): string {
+  return SUFFIX[(freq ?? 'ANNUAL').toUpperCase()] ?? SUFFIX.ANNUAL;
 }
 
 /** The adjective: Yearly, Every 6 months, Quarterly or Monthly. */

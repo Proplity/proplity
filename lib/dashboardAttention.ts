@@ -325,7 +325,7 @@ async function tenantAttention(userId: string, now: Date): Promise<AttentionItem
     prisma.propertyViewing.findMany({
       where: { requestedById: userId, status: 'CONFIRMED', scheduledAt: { gt: now } },
       orderBy: { scheduledAt: 'asc' },
-      select: { scheduledAt: true, property: { select: { name: true } } },
+      select: { scheduledAt: true, propertyId: true, property: { select: { name: true } } },
     }),
     unreadMessageCount(userId),
   ]);
@@ -401,7 +401,8 @@ async function tenantAttention(userId: string, now: Date): Promise<AttentionItem
       'Upcoming viewings',
       viewings.length,
       'low',
-      '/dashboard/discover',
+      // The soonest one's property page, which shows the booking.
+      viewings[0] ? `/dashboard/properties/${viewings[0].propertyId}` : '/dashboard/discover',
       viewings[0]
         ? `${viewings[0].property.name}, ${viewings[0].scheduledAt.toDateString()}`
         : null,

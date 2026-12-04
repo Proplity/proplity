@@ -402,3 +402,105 @@ describe('vendor registration saves the business profile (ISS-043)', () => {
     expect(t?.vendorProfile).toBeNull();
   });
 });
+
+describe('viewings: one upcoming booking per person per property (ISS-163, ISS-164)', () => {
+  beforeAll(async () => {
+    await resetDb();
+  });
+
+  async function setup() {
+    const manager = await createUser(Role.MANAGER);
+    const tenant = await createUser(Role.TENANT);
+    const property = await createProperty({ managerId: manager.id, isPublished: true });
+    const cookie = await authCookie(tenant.id, tenant.role);
+    const book = (days: number) =>
+      apiFetch(`/api/v1/properties/${property.id}/viewings`, {
+        method: 'POST',
+        cookie,
+        body: { scheduledAt: bookableViewingTime(days) },
+      });
+    return { tenant, property, cookie, book };
+  }
+
+  it('refuses another day while a booking is still to come, until it is cancelled', async () => {
+    const { property, cookie, book } = await setup();
+    const first = await book(3);
+    expect(first.status).toBe(201);
+
+    const second = await book(10);
+    expect(second.status).toBe(409);
+    expect(second.body.code).toBe('DUPLICATE_BOOKING');
+    expect(second.body.error).toMatch(/already have a viewing of this property/i);
+
+    await apiFetch(`/api/v1/properties/${property.id}/viewings/${first.body.data.id}`, {
+      method: 'PATCH',
+      cookie,
+      body: { status: 'CANCELLED' },
+    });
+    expect((await book(10)).status).toBe(201);
+  });
+
+  it('allows a new booking once the last one has passed', async () => {
+    const { tenant, property, book } = await setup();
+    const { testPrisma } = await import('../helpers/db');
+    await testPrisma.propertyViewing.create({
+      data: {
+        propertyId: property.id,
+        requestedById: tenant.id,
+        scheduledAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+        status: 'CONFIRMED',
+      },
+    });
+    expect((await book(4)).status).toBe(201);
+  });
+
+  it('keeps the property page open to someone with a booking after it is taken down', async () => {
+    const { property, cookie, book } = await setup();
+    const stranger = await createUser(Role.TENANT);
+    expect((await book(5)).status).toBe(201);
+
+    const { testPrisma } = await import('../helpers/db');
+    await testPrisma.property.update({ where: { id: property.id }, data: { isPublished: false } });
+
+    const mine = await apiFetch(`/api/v1/properties/${property.id}`, { cookie });
+    expect(mine.status).toBe(200);
+    const theirs = await apiFetch(`/api/v1/properties/${property.id}`, {
+      cookie: await authCookie(stranger.id, stranger.role),
+    });
+    expect(theirs.status).toBe(404);
+    expect((await apiFetch(`/api/v1/properties/${property.id}`)).status).toBe(404);
+    // Seeing it is not booking it again.
+    expect((await book(12)).status).toBe(404);
+
+    await testPrisma.property.update({
+      where: { id: property.id },
+      data: { moderationStatus: 'REJECTED' },
+    });
+    expect((await apiFetch(`/api/v1/properties/${property.id}`, { cookie })).status).toBe(404);
+  });
+
+  it('keeps the moderator’s notes and staged edits from everyone but the team (ISS-172)', async () => {
+    const manager = await createUser(Role.MANAGER);
+    const visitor = await createUser(Role.TENANT);
+    const property = await createProperty({ managerId: manager.id, isPublished: true });
+    const { testPrisma } = await import('../helpers/db');
+    await testPrisma.property.update({
+      where: { id: property.id },
+      data: { moderationNotes: 'internal note', metadata: { pendingChanges: { status: 'DRAFT' } } },
+    });
+    const read = async (cookie?: string) =>
+      (await apiFetch(`/api/v1/properties/${property.id}`, { cookie })).body.data;
+
+    for (const data of [await read(), await read(await authCookie(visitor.id, visitor.role))]) {
+      expect(data.id).toBe(property.id);
+      expect(data).not.toHaveProperty('moderationNotes');
+      expect(data).not.toHaveProperty('metadata');
+    }
+    const list = await apiFetch('/api/v1/properties?limit=100');
+    expect(JSON.stringify(list.body.data)).not.toMatch(/internal note|pendingChanges/);
+
+    const team = await read(await authCookie(manager.id, manager.role));
+    expect(team.moderationNotes).toBe('internal note');
+    expect(team.metadata).toBeTruthy();
+  });
+});

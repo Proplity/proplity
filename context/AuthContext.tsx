@@ -29,6 +29,11 @@ export interface User {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  /**
+   * Whether `user` holds the whole profile. The page's first render and the sign-in answer carry
+   * only id, role and the like, so check this before calling anything about a profile missing.
+   */
+  profileLoaded: boolean;
   login: (
     credentials: { email: string; password: string; rememberMe?: boolean },
     options?: { admin?: boolean },
@@ -71,6 +76,7 @@ export function AuthProvider({
 }) {
   const [user, setUser] = useState<User | null>(normalizeUser(initialUser));
   const [loading, setLoading] = useState(initialUser ? false : true);
+  const [profileLoaded, setProfileLoaded] = useState(false);
 
   // Mount proactive silent refresh interval — only when authenticated
   useAuthRefresh(!!user);
@@ -90,11 +96,14 @@ export function AuthProvider({
       if (res.ok) {
         const data = await res.json();
         setUser(normalizeUser(data.user));
+        setProfileLoaded(true);
       } else {
         setUser(null);
+        setProfileLoaded(false);
       }
     } catch {
       setUser(null);
+      setProfileLoaded(false);
     } finally {
       setLoading(false);
     }
@@ -126,7 +135,16 @@ export function AuthProvider({
       }
 
       const normalized = normalizeUser(data.user);
+      setProfileLoaded(false);
       setUser(normalized);
+      // The sign-in answer has no profile fields. A failure here leaves the session as it is.
+      try {
+        const me = await fetch('/api/v1/auth/me');
+        if (me.ok) {
+          setUser(normalizeUser((await me.json()).user));
+          setProfileLoaded(true);
+        }
+      } catch {}
       return { success: true, user: normalized || undefined };
     } catch {
       return { success: false, error: 'Network error during login' };
@@ -175,6 +193,7 @@ export function AuthProvider({
       // Ignore logout fetch errors
     } finally {
       setUser(null);
+      setProfileLoaded(false);
     }
   };
 
@@ -183,6 +202,7 @@ export function AuthProvider({
       value={{
         user,
         loading,
+        profileLoaded,
         login,
         register,
         logout,

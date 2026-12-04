@@ -23,9 +23,9 @@ import {
   FileText,
   AlertCircle,
 } from 'lucide-react';
-import { useProperties, useUnits } from '@/hooks/useProperties';
+import { useMyProperties, useUnits } from '@/hooks/useProperties';
 import { useCreateRent } from '@/hooks/useRents';
-import { perFrequency } from '@/lib/paymentFrequency';
+import { rentPeriod } from '@/lib/paymentFrequency';
 
 const STEPS = ['Tenant Info', 'Link Property', 'Rent Details', 'Review'];
 
@@ -40,7 +40,10 @@ export function AddTenantForm() {
   const router = useRouter();
   const applicationId = useSearchParams().get('applicationId');
   const [fromApplicant, setFromApplicant] = useState<string | null>(null);
-  const { data: properties } = useProperties();
+  // The properties this person looks after (published or not), never the public listings. One
+  // merged into another is no longer its own property.
+  const { data: myProperties, loading: propertiesLoading } = useMyProperties();
+  const properties = myProperties.filter((p) => !p.mergedIntoId);
   const { submit: createRent, submitting, error } = useCreateRent();
 
   const [step, setStep] = useState(0);
@@ -72,7 +75,7 @@ export function AddTenantForm() {
     lateFeeFlatAmount: '0',
   });
 
-  const { data: vacantUnits } = useUnits(selectedPropertyId, 'VACANT');
+  const { data: vacantUnits, loading: unitsLoading } = useUnits(selectedPropertyId, 'VACANT');
 
   // Opened from an approved application (ISS-046): preselect its property and
   // unit, fill the applicant in as the tenant, and jump to the rent terms.
@@ -405,14 +408,22 @@ export function AddTenantForm() {
                 </button>
               ))}
               {filteredProperties.length === 0 && (
-                <div className="py-8 text-center text-sm text-gray-400">No properties found.</div>
+                <div className="py-8 text-center text-sm text-gray-400">
+                  {propertiesLoading
+                    ? 'Loading your properties…'
+                    : properties.length === 0
+                      ? 'You have no properties yet. Add one under My Properties first.'
+                      : 'No properties match your search.'}
+                </div>
               )}
             </div>
 
             {selectedPropertyId && (
               <div className="rounded-xl border border-gray-200 p-4">
                 <p className="mb-3 text-sm font-medium text-gray-700">Select a vacant unit</p>
-                {vacantUnits.length === 0 ? (
+                {unitsLoading ? (
+                  <p className="text-sm text-gray-400">Loading units…</p>
+                ) : vacantUnits.length === 0 ? (
                   <p className="text-sm text-gray-400">No vacant units on this property.</p>
                 ) : (
                   <div className="space-y-2">
@@ -450,8 +461,8 @@ export function AddTenantForm() {
                             </div>
                           </div>
                           <p className="text-sm font-semibold text-blue-600">
-                            ₦{unit.rentAmount.toLocaleString()}/
-                            {perFrequency(unit.listedPaymentFrequency)}
+                            ₦{unit.rentAmount.toLocaleString()}
+                            {rentPeriod(unit.listedPaymentFrequency)}
                           </p>
                         </div>
                         {selectedUnitId === unit.id && (

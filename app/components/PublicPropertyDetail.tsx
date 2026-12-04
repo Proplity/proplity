@@ -18,10 +18,12 @@ import {
   Maximize2,
   BarChart3,
 } from 'lucide-react';
-import { useProperty, useProperties } from '@/hooks/useProperties';
+import { useProperty, useProperties, usePropertyViewings } from '@/hooks/useProperties';
 import { useAuth } from '@/context/AuthContext';
 import { subscriptionsEnabled } from '@/lib/subscriptions';
-import { perFrequency } from '@/lib/paymentFrequency';
+import { rentPeriod } from '@/lib/paymentFrequency';
+import { propertyPhotos } from '@/lib/propertyPhotos';
+import { MyViewingCard } from './MyViewingCard';
 
 interface PublicPropertyDetailProps {
   propertyId: string;
@@ -136,6 +138,10 @@ export function PublicPropertyDetail({ propertyId, hideNav = false }: PublicProp
   const { user } = useAuth();
   const { data: property, loading } = useProperty(propertyId);
   const { data: allProperties } = useProperties();
+  const { data: viewings, refetch: refetchViewings } = usePropertyViewings(
+    user ? propertyId : null,
+  );
+  const [now] = useState(() => Date.now());
   const [showAllPhotos, setShowAllPhotos] = useState(false);
   const [showNeighModal, setShowNeighModal] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -167,34 +173,45 @@ export function PublicPropertyDetail({ propertyId, hideNav = false }: PublicProp
   }
   if (!property) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-gray-500">
-        Property not found.
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
+        <p className="text-lg font-semibold text-gray-900">This property is not available</p>
+        <p className="max-w-sm text-sm text-gray-500">
+          It may have been taken off the market since the link was sent.
+        </p>
+        <Link
+          href={user ? '/dashboard/discover' : '/'}
+          className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          Browse properties
+        </Link>
       </div>
     );
   }
+
+  const myViewing = viewings.find(
+    (v) =>
+      v.requestedById === user?.id &&
+      (v.status === 'REQUESTED' || v.status === 'CONFIRMED') &&
+      new Date(v.scheduledAt).getTime() > now,
+  );
+  // Still readable by someone with a booking or a tenancy, but no longer open to new ones.
+  const offMarket = !property.isPublished || property.moderationStatus !== 'APPROVED';
 
   // A property can have multiple units at different prices -- only public units
   // are visible or factored into marketplace pricing (units marked visibility:private are internal-only)
   const publicUnits = property.units.filter((u) => !u.amenities?.includes('visibility:private'));
   const visibleUnits = publicUnits.length > 0 ? publicUnits : property.units;
   const cheapestUnit = [...visibleUnits].sort((a, b) => a.rentAmount - b.rentAmount)[0];
-  const yearlyAmount = cheapestUnit?.rentAmount ?? 0;
+  const rentAmount = cheapestUnit?.rentAmount ?? 0;
   const freq = cheapestUnit?.listedPaymentFrequency ?? 'ANNUAL';
   const serviceCharge = cheapestUnit?.serviceCharge ?? 0;
-  const priceLabel = `₦${yearlyAmount.toLocaleString()}`;
-  const monthly = `₦${Math.round(yearlyAmount / 12).toLocaleString()}`;
+  const priceLabel = `₦${rentAmount.toLocaleString()}`;
   const verified = property.moderationStatus === 'APPROVED';
   const similar = allProperties.filter((p) => p.id !== propertyId).slice(0, 3);
 
   // Real photos first (cover, exterior, then the rest of the gallery, without
   // repeats); the gradient placeholders fill whichever slots have no photo yet.
-  const photos = [
-    ...new Set(
-      [property.imageUrl, property.exteriorPhotoUrl, ...(property.photoUrls ?? [])].filter(
-        (u): u is string => !!u,
-      ),
-    ),
-  ];
+  const photos = propertyPhotos(property);
   const galleryPlaceholders = [
     'bg-linear-to-br from-blue-100 to-blue-200',
     'bg-linear-to-br from-green-100 to-green-200',
@@ -457,11 +474,8 @@ export function PublicPropertyDetail({ propertyId, hideNav = false }: PublicProp
           <div className="space-y-4">
             <div className="sticky top-24 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
               <div className="mb-5">
-                <span className="text-2xl font-extrabold text-gray-900">{monthly}</span>
-                <span className="text-sm text-gray-500"> /month</span>
-                <p className="mt-0.5 text-xs text-gray-400">
-                  {priceLabel}/{perFrequency(freq)}
-                </p>
+                <span className="text-2xl font-extrabold text-gray-900">{priceLabel}</span>
+                <span className="text-sm text-gray-500">{rentPeriod(freq)}</span>
               </div>
 
               {/* Date pickers */}
@@ -496,7 +510,8 @@ export function PublicPropertyDetail({ propertyId, hideNav = false }: PublicProp
               <div className="mb-4 rounded-xl bg-gray-50 p-3 text-center text-xs text-gray-500">
                 {checkIn && checkOut ? (
                   <span className="font-semibold text-gray-800">
-                    Estimated: {priceLabel}/{perFrequency(freq)}
+                    Estimated: {priceLabel}
+                    {rentPeriod(freq)}
                   </span>
                 ) : (
                   'Select dates to calculate total'
@@ -518,40 +533,51 @@ export function PublicPropertyDetail({ propertyId, hideNav = false }: PublicProp
                   </div>
                 )}
                 <div className="mt-2 flex justify-between border-t border-gray-200 pt-2">
-                  <span className="font-semibold text-gray-700">
-                    Total per {freq === 'MONTHLY' ? 'month' : 'year'}
-                  </span>
+                  <span className="font-semibold text-gray-700">Total</span>
                   <span className="font-bold text-gray-900">
-                    ₦{(yearlyAmount + serviceCharge).toLocaleString()}
+                    ₦{(rentAmount + serviceCharge).toLocaleString()}
+                    {rentPeriod(freq)}
                   </span>
                 </div>
               </div>
 
-              {/* CTA buttons */}
-              <button
-                onClick={() =>
-                  goOrRequireLogin(
-                    `/dashboard/properties/${propertyId}/schedule-viewing`,
-                    'Please sign in to schedule a property inspection.',
-                  )
-                }
-                className="mb-2.5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
-              >
-                <Calendar className="h-4 w-4" />
-                Schedule Inspection
-              </button>
+              {myViewing && <MyViewingCard viewing={myViewing} onChanged={refetchViewings} />}
 
-              <button
-                onClick={() =>
-                  goOrRequireLogin(
-                    `/dashboard/properties/${propertyId}/apply`,
-                    'Please sign in to apply for this property.',
-                  )
-                }
-                className="w-full rounded-xl border-2 border-blue-600 py-3 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50"
-              >
-                Apply for this Property
-              </button>
+              {offMarket && (
+                <p className="mb-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                  This property is no longer advertised.
+                </p>
+              )}
+
+              {/* CTA buttons */}
+              {!offMarket && !myViewing && (
+                <button
+                  onClick={() =>
+                    goOrRequireLogin(
+                      `/dashboard/properties/${propertyId}/schedule-viewing`,
+                      'Please sign in to schedule a property inspection.',
+                    )
+                  }
+                  className="mb-2.5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                >
+                  <Calendar className="h-4 w-4" />
+                  Schedule Inspection
+                </button>
+              )}
+
+              {!offMarket && (
+                <button
+                  onClick={() =>
+                    goOrRequireLogin(
+                      `/dashboard/properties/${propertyId}/apply`,
+                      'Please sign in to apply for this property.',
+                    )
+                  }
+                  className="w-full rounded-xl border-2 border-blue-600 py-3 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50"
+                >
+                  Apply for this Property
+                </button>
+              )}
 
               {/* Neighbourhood report */}
               <div className="mt-4 border-t border-gray-100 pt-4">
