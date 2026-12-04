@@ -33,6 +33,7 @@ export type PropertyPendingChanges = {
     type?: 'RESIDENTIAL' | 'COMMERCIAL' | 'INDUSTRIAL' | 'MIXED_USE';
     description?: string;
     imageUrl?: string;
+    exteriorPhotoUrl?: string;
     photoUrls?: string[];
   };
   units?: {

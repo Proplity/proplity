@@ -151,7 +151,7 @@ export function TenantFeaturePage() {
                     <Home className="h-4 w-4 text-green-500" />
                   </div>
                   <p className="text-2xl font-bold text-gray-900">₦850,000</p>
-                  <p className="mt-1 text-xs text-gray-500">per year</p>
+                  <p className="mt-1 text-xs text-gray-500">p.a.</p>
                 </div>
                 <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                   <div className="mb-2 flex items-center justify-between">

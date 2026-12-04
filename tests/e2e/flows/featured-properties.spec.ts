@@ -38,7 +38,7 @@ test('featured property opens in a popup with arrows, and only View Details navi
   await cards.first().click();
   await dialog.getByRole('link', { name: /View Details/ }).click();
   await expect(page).toHaveURL(/\/properties\/[0-9a-f-]{36}$/);
-  await expect(page.getByText('Property not found')).toHaveCount(0);
+  await expect(page.getByText('This property is not available')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: firstTitle }).first()).toBeVisible();
 });
 
@@ -52,5 +52,5 @@ test("a featured card's own View Details button goes straight to a real property
     .first()
     .click();
   await expect(page).toHaveURL(/\/properties\/[0-9a-f-]{36}$/);
-  await expect(page.getByText('Property not found')).toHaveCount(0);
+  await expect(page.getByText('This property is not available')).toHaveCount(0);
 });

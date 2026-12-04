@@ -10,8 +10,6 @@ import { notifyByEmail, notifyUsers } from '@/lib/notifications';
 import {
   VIEWING_HOLDING_STATUSES,
   formatViewingTime,
-  viewingDateKey,
-  viewingDayBounds,
   viewingTimeProblem,
 } from '@/lib/viewingSlots';
 
@@ -102,24 +100,23 @@ export const POST = withAuth(async (req, { session }, ctx: RouteCtx) => {
       );
     }
 
-    // One live booking per property and start time (ISS-104), and one per person per day. Bookings
-    // for the same property and day queue on a lock, so two people choosing the same time at once
-    // cannot both get it.
-    const day = viewingDayBounds(viewingDateKey(scheduledAt));
+    // One live booking per property and start time (ISS-104), and one upcoming booking per person
+    // per property: they book again once that viewing has passed or been cancelled. Bookings for
+    // the same property queue on a lock, so two requests at once cannot both get through.
     const outcome = await prisma.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`viewing:${id}:${day.start.toISOString()}`}))`;
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`viewing:${id}`}))`;
 
-        const duplicate = await tx.propertyViewing.findFirst({
+        const upcoming = await tx.propertyViewing.findFirst({
           where: {
             propertyId: id,
             requestedById: session.sub,
             status: { in: [...VIEWING_HOLDING_STATUSES] },
-            scheduledAt: { gte: day.start, lt: day.end },
+            scheduledAt: { gt: new Date() },
           },
-          select: { id: true },
+          select: { scheduledAt: true },
         });
-        if (duplicate) return { problem: 'DUPLICATE_BOOKING' as const };
+        if (upcoming) return { problem: 'DUPLICATE_BOOKING' as const, at: upcoming.scheduledAt };
 
         const taken = await tx.propertyViewing.findFirst({
           where: { propertyId: id, scheduledAt, status: { in: [...VIEWING_HOLDING_STATUSES] } },
@@ -147,7 +144,7 @@ export const POST = withAuth(async (req, { session }, ctx: RouteCtx) => {
           )
         : NextResponse.json(
             {
-              error: 'A viewing is already booked for this property on this day',
+              error: `You already have a viewing of this property on ${formatViewingTime(outcome.at!, 'full')} (Lagos time). You can book again after it, or cancel it on the property page.`,
               code: 'DUPLICATE_BOOKING',
             },
             { status: 409 },

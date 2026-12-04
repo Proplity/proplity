@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/apiClient';
 import { useApiSubmit } from './useApiSubmit';
+import { usePagedList } from './usePagedList';
 import type {
   PropertyViewing,
   CreatePropertyInput,
@@ -81,33 +82,10 @@ export function useProperty(propertyId: string | null) {
 
 // The logged-in MANAGER/LANDLORD/ADMIN's own properties (published or not --
 // their own dashboard needs to see a pending-review listing too, unlike
-// useProperties() above which only ever sees published ones).
+// useProperties() above which only ever sees published ones). Every page is
+// loaded: a picker or queue must not stop at the first twenty.
 export function useMyProperties() {
-  const [data, setData] = useState<Property[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const refetch = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await api.properties.mine();
-      setData(res.data.data);
-    } catch {
-      setError('Failed to load your properties');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      refetch();
-    }, 0);
-    return () => clearTimeout(timer);
-  }, [refetch]);
-
-  return { data, loading, error, refetch };
+  return usePagedList<Property>((page, limit) => api.properties.mine({ page, limit }));
 }
 
 // A property's real units -- needed anywhere a form must pick a specific

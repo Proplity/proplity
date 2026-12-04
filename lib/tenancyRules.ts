@@ -1,4 +1,5 @@
 import { humanDays, termMonths } from '@/lib/agreementFields';
+import { normalizeState } from '@/lib/nigeriaStates';
 
 // The legal rules of a jurisdiction, applied to a tenancy someone is setting up. The rules are rows
 // an admin edits (Admin > Rent agreements), so this file only reads them. Pure: no database.
@@ -35,9 +36,9 @@ export function jurisdictionFor<T extends JurisdictionRules>(
   property: { state: string | null },
   jurisdictions: T[],
 ): T | null {
-  const state = norm(property.state);
+  const state = normalizeState(property.state);
   if (state) {
-    const match = jurisdictions.find((j) => j.states.some((s) => norm(s) === state));
+    const match = jurisdictions.find((j) => j.states.some((s) => normalizeState(s) === state));
     if (match) return match;
   }
   return jurisdictions.find((j) => j.isDefault) ?? null;

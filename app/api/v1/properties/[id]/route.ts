@@ -6,7 +6,7 @@ import { withAuth } from '@/lib/api/withAuth';
 import { handleApiError } from '@/lib/api/errors';
 import { validateBody } from '@/lib/api/validate';
 import { canManageProperty, isPublicUnit, serializeUnit } from '@/lib/api/propertyAccess';
-import { sessionOrNull } from '@/lib/api/listingAccess';
+import { hasUpcomingViewing, sessionOrNull } from '@/lib/api/listingAccess';
 import { safeUrl, safeUrlList } from '@/lib/api/urlField';
 import { listingHash, findPossibleDuplicates } from '@/lib/propertyFingerprint';
 import { sendEmail } from '@/lib/email';
@@ -40,7 +40,9 @@ type RouteCtx = { params: Promise<{ id: string }> };
  *   3. the caller is a tenant living in it. A landlord can unpublish a
  *      property that still has sitting tenants, and the tenant-facing property
  *      page (announcements, unit detail) reads this same endpoint -- so
- *      occupancy, not publication, is what governs their access.
+ *      occupancy, not publication, is what governs their access;
+ *   4. the caller has a viewing of it still to come, and no admin has turned it down
+ *      (public units only).
  *
  * Anything else 404s rather than 403s: a 403 would confirm the id exists,
  * which is exactly the fact being protected.
@@ -76,7 +78,12 @@ export async function GET(_req: NextRequest, { params }: RouteCtx) {
         : null;
 
     if (!property.isPublished || property.moderationStatus !== 'APPROVED') {
-      if (!manages && occupancy === null) {
+      // A booking never opens a listing an admin has turned down or flagged.
+      const booked =
+        !!session &&
+        !['REJECTED', 'FLAGGED'].includes(property.moderationStatus) &&
+        (await hasUpcomingViewing(session.sub, id));
+      if (!manages && occupancy === null && !booked) {
         return NextResponse.json({ error: 'Property not found' }, { status: 404 });
       }
     }
@@ -90,7 +97,8 @@ export async function GET(_req: NextRequest, { params }: RouteCtx) {
     }
     property.units = visibleUnits;
 
-    const { reviews, units, ...rest } = property;
+    // The moderator's notes and the staged edits are for the property team and admins only.
+    const { reviews, units, moderationNotes, metadata, ...rest } = property;
     const ratings = reviews.map((r) => r.rating);
     const averageRating = ratings.length
       ? ratings.reduce((sum, r) => sum + r, 0) / ratings.length
@@ -99,6 +107,7 @@ export async function GET(_req: NextRequest, { params }: RouteCtx) {
     return NextResponse.json({
       data: {
         ...rest,
+        ...(manages ? { moderationNotes, metadata } : {}),
         units: units.map(serializeUnit),
         reviews: reviews.map((r) => ({
           ...r,
