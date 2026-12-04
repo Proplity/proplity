@@ -6,7 +6,7 @@ import { PropertyApplicationForm } from '../../../../components/PropertyApplicat
 import { useProperty } from '@/hooks/useProperties';
 import { useAuth } from '@/context/AuthContext';
 import { isTenantProfileComplete } from '@/lib/tenantProfile';
-import { perFrequency } from '@/lib/paymentFrequency';
+import { rentPeriod } from '@/lib/paymentFrequency';
 
 export default function Page() {
   const { id } = useParams<{ id: string }>();
@@ -17,17 +17,18 @@ export default function Page() {
 
   // Gate on the tenant profile being complete instead of asking for the
   // same identity/vetting data again on every application -- see
-  // lib/tenantProfile.ts and CompleteProfileForm.tsx. auth.user resolves
-  // asynchronously (starts null), so this only fires once it's actually
-  // known to be incomplete -- never on the still-loading null state.
-  const profileIncomplete = !!auth.user && !isTenantProfileComplete(auth.user);
+  // lib/tenantProfile.ts and CompleteProfileForm.tsx. The profile arrives
+  // after the user does, so wait for it before calling anything missing.
+  const profilePending = !!auth.user && !auth.profileLoaded;
+  const profileIncomplete =
+    auth.profileLoaded && !!auth.user && !isTenantProfileComplete(auth.user);
   useEffect(() => {
     if (profileIncomplete) {
       router.replace(`/dashboard/profile/complete?next=${encodeURIComponent(pathname)}`);
     }
   }, [profileIncomplete, pathname, router]);
 
-  if (profileIncomplete) return null;
+  if (profilePending || profileIncomplete) return null;
 
   // Property has no price column (rent lives on Unit.rentAmount) -- show
   // the cheapest unit's rent, same convention as PropertyDiscovery's card.
@@ -42,7 +43,7 @@ export default function Page() {
     ? (property.units.find((u) => u.status === 'VACANT') ?? cheapestUnit)
     : undefined;
   const propertyPrice = cheapestUnit
-    ? `₦${cheapestUnit.rentAmount.toLocaleString()}/${perFrequency(cheapestUnit.listedPaymentFrequency)}`
+    ? `₦${cheapestUnit.rentAmount.toLocaleString()}${rentPeriod(cheapestUnit.listedPaymentFrequency)}`
     : '';
 
   if (property && !targetUnit) {

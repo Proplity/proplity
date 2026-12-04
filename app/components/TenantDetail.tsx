@@ -36,7 +36,7 @@ import { RentAgreementCard } from './RentAgreementCard';
 import { RenewalCard } from './RenewalCard';
 import { toast } from 'sonner';
 import type { Violation, Notice, CreateInvoiceInput } from '@/lib/api/types';
-import { perFrequency } from '@/lib/paymentFrequency';
+import { rentPeriod } from '@/lib/paymentFrequency';
 
 // Re-exported: the tenant dashboard imports it from here.
 export { RentSignatureCard } from './RentSignatureCard';
@@ -533,7 +533,8 @@ export function TenantDetail({ rentId }: TenantDetailProps) {
                 <div className="flex items-center gap-2">
                   <DollarSign className="h-4 w-4 text-green-600" />
                   <p className="font-semibold text-green-600">
-                    ₦{rent.rentAmount.toLocaleString()}/{perFrequency(rent.paymentFrequency)}
+                    ₦{rent.rentAmount.toLocaleString()}
+                    {rentPeriod(rent.paymentFrequency)}
                   </p>
                 </div>
               </div>

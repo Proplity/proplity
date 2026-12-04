@@ -3,6 +3,7 @@ import type { Role } from '@prisma/client';
 import { canManageProperty, isPublicUnit } from '@/lib/api/propertyAccess';
 import { getServerSession } from '@/lib/auth/session';
 import { managedIdsOf } from '@/lib/team';
+import { VIEWING_HOLDING_STATUSES } from '@/lib/viewingSlots';
 
 /** The signed-in caller of a public route, or null for a visitor. */
 export async function sessionOrNull(): Promise<{
@@ -23,6 +24,23 @@ type ListedProperty = {
   moderationStatus: string;
   mergedIntoId: string | null;
 };
+
+/**
+ * Whether the person has a viewing still to come. It lets them go on opening the property page if
+ * the listing is taken down in the meantime; it does not let them book or apply again.
+ */
+export async function hasUpcomingViewing(userId: string, propertyId: string): Promise<boolean> {
+  const viewing = await prisma.propertyViewing.findFirst({
+    where: {
+      propertyId,
+      requestedById: userId,
+      status: { in: [...VIEWING_HOLDING_STATUSES] },
+      scheduledAt: { gt: new Date() },
+    },
+    select: { id: true },
+  });
+  return viewing !== null;
+}
 
 /**
  * What a caller may see of a property's listing (ISS-143, ISS-146). The property team, admins and

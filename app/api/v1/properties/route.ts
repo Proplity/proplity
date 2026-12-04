@@ -12,6 +12,7 @@ import { managedIdsOf } from '@/lib/team';
 import {
   PENDING_UNIT_FLAG,
   PRIVATE_UNIT_FLAG,
+  PROPERTY_OMIT_INTERNAL,
   isPublicUnit,
   propertyScopeWhere,
   serializeUnit,
@@ -110,6 +111,8 @@ export async function GET(req: NextRequest) {
         skip,
         take,
         include: { units: true },
+        // Anyone can call this: no moderator's notes or staged edits.
+        omit: PROPERTY_OMIT_INTERNAL,
         orderBy: { createdAt: 'desc' },
       }),
       prisma.property.count({ where }),

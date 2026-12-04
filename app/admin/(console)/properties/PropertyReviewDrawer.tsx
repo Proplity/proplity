@@ -21,12 +21,33 @@ import {
   Send,
 } from 'lucide-react';
 import { api } from '@/lib/apiClient';
+import { propertyPhotos } from '@/lib/propertyPhotos';
 import type { Property } from '@/lib/api/types';
 
 interface PropertyReviewDrawerProps {
   property: Property;
   onClose: () => void;
-  onUpdated: () => void;
+  /** Reloads the list; resolves once `property` reflects the change. */
+  onUpdated: () => Promise<void>;
+}
+
+function PhotoGrid({ urls, label }: { urls: string[]; label: string }) {
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      {urls.map((url, i) => (
+        <a
+          key={url}
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="block aspect-4/3 overflow-hidden rounded-lg border border-gray-200 bg-gray-100"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- uploads are served through the file gateway */}
+          <img src={url} alt={`${label} ${i + 1}`} className="h-full w-full object-cover" />
+        </a>
+      ))}
+    </div>
+  );
 }
 
 export function PropertyReviewDrawer({ property, onClose, onUpdated }: PropertyReviewDrawerProps) {
@@ -43,7 +64,7 @@ export function PropertyReviewDrawer({ property, onClose, onUpdated }: PropertyR
     try {
       await api.properties.updateUnit(property.id, unitId, { action: 'APPROVE' });
       toast.success('Unit approved successfully!');
-      onUpdated();
+      await onUpdated();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to approve unit';
       toast.error(message);
@@ -52,6 +73,8 @@ export function PropertyReviewDrawer({ property, onClose, onUpdated }: PropertyR
     }
   };
 
+  const photos = propertyPhotos(property);
+  const proposedPhotos = propertyPhotos(property.metadata?.pendingChanges?.property ?? {});
   const isApproved = property.moderationStatus === 'APPROVED';
   const isPending = property.moderationStatus === 'PENDING_REVIEW';
   const isRejected = property.moderationStatus === 'REJECTED';
@@ -110,7 +133,7 @@ export function PropertyReviewDrawer({ property, onClose, onUpdated }: PropertyR
           ? `Listing unpublished from public marketplace.`
           : `Listing published live on public marketplace!`,
       );
-      onUpdated();
+      await onUpdated();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Publish toggle failed';
       toast.error(message);
@@ -239,6 +262,18 @@ export function PropertyReviewDrawer({ property, onClose, onUpdated }: PropertyR
                 )}
               </p>
             </div>
+          </div>
+
+          {/* Photos */}
+          <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-4">
+            <h3 className="text-xs font-bold tracking-wider text-gray-500 uppercase">
+              Photos ({photos.length})
+            </h3>
+            {photos.length > 0 ? (
+              <PhotoGrid urls={photos} label={`${property.name} photo`} />
+            ) : (
+              <p className="text-xs text-gray-400">No photos were uploaded.</p>
+            )}
           </div>
 
           {/* Landlord & Manager Info */}
@@ -374,6 +409,13 @@ export function PropertyReviewDrawer({ property, onClose, onUpdated }: PropertyR
                       {property.metadata.pendingChanges.property.description}
                     </p>
                   )}
+                </div>
+              )}
+
+              {proposedPhotos.length > 0 && (
+                <div className="space-y-2 rounded-lg border border-amber-100 bg-white p-3 text-xs">
+                  <p className="font-semibold text-gray-700">Proposed Photos:</p>
+                  <PhotoGrid urls={proposedPhotos} label={`Proposed photo`} />
                 </div>
               )}
             </div>

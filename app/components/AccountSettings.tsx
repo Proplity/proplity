@@ -90,11 +90,12 @@ export function AccountSettings() {
       id: 'completion',
       label: isTenant ? 'Profile Completion' : 'Setup & Verification',
       icon: isTenantComplete ? BadgeCheck : ClipboardCheck,
-      badge: isTenant
-        ? isTenantComplete
-          ? 'Complete'
-          : `${6 - missingTenantFields.length}/6`
-        : undefined,
+      badge:
+        isTenant && auth.profileLoaded
+          ? isTenantComplete
+            ? 'Complete'
+            : `${6 - missingTenantFields.length}/6`
+          : undefined,
       badgeColor: isTenantComplete ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700',
     },
     ...(showBankAccounts
@@ -235,7 +236,8 @@ function ProfileCard({ onSwitchTab }: { onSwitchTab?: (tab: SettingsTab) => void
   };
 
   const isTenant = auth.user?.role === 'tenant';
-  const isTenantIncomplete = isTenant && auth.user && !isTenantProfileComplete(auth.user);
+  const isTenantIncomplete =
+    isTenant && auth.profileLoaded && auth.user && !isTenantProfileComplete(auth.user);
   const isLandlordWithoutBanking =
     auth.user?.role === 'landlord' && (bankAccounts ?? []).length === 0;
 

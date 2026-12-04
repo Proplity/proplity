@@ -18,7 +18,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import type { Page } from '@/app/dashboard/navigateToPage';
-import { perFrequency } from '@/lib/paymentFrequency';
+import { rentPeriod } from '@/lib/paymentFrequency';
 
 interface PropertyDiscoveryProps {
   onNavigate: (page: Page) => void;
@@ -87,11 +87,11 @@ function AdStatusAndButton({
 function cardFields(property: Property) {
   const cheapestUnit = [...property.units].sort((a, b) => a.rentAmount - b.rentAmount)[0];
   const anyVacant = property.units.some((u) => u.status === 'VACANT');
-  const freq = perFrequency(cheapestUnit?.listedPaymentFrequency);
+  const period = rentPeriod(cheapestUnit?.listedPaymentFrequency);
 
   return {
     price: cheapestUnit
-      ? `₦${cheapestUnit.rentAmount.toLocaleString()}/${freq}`
+      ? `₦${cheapestUnit.rentAmount.toLocaleString()}${period}`
       : 'Price on request',
     bedrooms: cheapestUnit?.bedrooms ?? 0,
     bathrooms: cheapestUnit?.bathrooms ?? 0,
@@ -201,7 +201,7 @@ export function PropertyDiscovery({ onNavigate }: PropertyDiscoveryProps) {
           <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 transform text-gray-400" />
           <input
             type="text"
-            placeholder='Try: "3-bedroom flat in Lekki, max ₦800k/year, ground floor, good security, near a school"'
+            placeholder='Try: "3-bedroom flat in Lekki, max ₦800k p.a., ground floor, good security, near a school"'
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-12 focus:ring-2 focus:ring-blue-500 focus:outline-none"

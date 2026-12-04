@@ -47,7 +47,7 @@ import { PropertyPhotoManager } from './PropertyPhotoManager';
 import { GateCheckCard } from './GateCheckCard';
 import type { Page } from '../dashboard/navigateToPage';
 import type { Application, Equipment, PropertyDetail as PropertyDetailData } from '@/lib/api/types';
-import { perFrequency } from '@/lib/paymentFrequency';
+import { rentPeriod } from '@/lib/paymentFrequency';
 
 interface PropertyDetailProps {
   propertyId: string;
@@ -671,7 +671,11 @@ function ListingStatusCard({
             ? 'An admin must approve this listing before it can be published'
             : undefined
         }
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className={`flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
+          property.isPublished
+            ? 'border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50'
+            : 'bg-blue-600 text-white shadow-sm hover:bg-blue-700 disabled:bg-gray-200 disabled:text-gray-500 disabled:shadow-none'
+        }`}
       >
         {publishing ? 'Saving…' : property.isPublished ? 'Unpublish Listing' : 'Publish Listing'}
       </button>
@@ -1351,8 +1355,8 @@ export function PropertyDetail({ propertyId, onNavigate }: PropertyDetailProps) 
           <div className="flex items-center gap-2">
             <DollarSign className="h-5 w-5 text-green-600" />
             <span className="font-semibold text-green-600">
-              ₦{(cheapestUnit?.rentAmount ?? 0).toLocaleString()}/
-              {perFrequency(cheapestUnit?.listedPaymentFrequency)}
+              ₦{(cheapestUnit?.rentAmount ?? 0).toLocaleString()}
+              {rentPeriod(cheapestUnit?.listedPaymentFrequency)}
             </span>
           </div>
         </div>
@@ -1447,8 +1451,8 @@ export function PropertyDetail({ propertyId, onNavigate }: PropertyDetailProps) 
                         <div className="flex items-center gap-3">
                           <span className="text-xs text-gray-500">
                             {unit.bedrooms} bed · {unit.bathrooms} bath · ₦
-                            {unit.rentAmount.toLocaleString()}/
-                            {perFrequency(unit.listedPaymentFrequency)}
+                            {unit.rentAmount.toLocaleString()}
+                            {rentPeriod(unit.listedPaymentFrequency)}
                           </span>
                           {canManage && (
                             <button
