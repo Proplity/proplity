@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Property } from '@/lib/api/types';
-import { perFrequency } from '@/lib/paymentFrequency';
+import { rentPeriod } from '@/lib/paymentFrequency';
 
 export const FEATURED_GRADIENTS = [
   'bg-linear-to-br from-blue-400 to-blue-600',
@@ -29,10 +29,10 @@ export const FEATURED_GRADIENTS = [
 // popup both show the cheapest one, same convention as PropertyDiscovery.
 export function featuredFields(property: Property) {
   const cheapestUnit = [...property.units].sort((a, b) => a.rentAmount - b.rentAmount)[0];
-  const freq = perFrequency(cheapestUnit?.listedPaymentFrequency);
+  const period = rentPeriod(cheapestUnit?.listedPaymentFrequency);
   return {
     price: cheapestUnit
-      ? `₦${cheapestUnit.rentAmount.toLocaleString()}/${freq}`
+      ? `₦${cheapestUnit.rentAmount.toLocaleString()}${period}`
       : 'Price on request',
     bedrooms: cheapestUnit?.bedrooms ?? 0,
     bathrooms: cheapestUnit?.bathrooms ?? 0,

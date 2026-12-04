@@ -11,7 +11,9 @@ import { isTenantProfileComplete } from '@/lib/tenantProfile';
 export function ProfileCompletionBanner() {
   const auth = useAuth();
   const user = auth.user;
-  if (!user || user.role !== 'tenant' || isTenantProfileComplete(user)) return null;
+  if (!auth.profileLoaded || !user || user.role !== 'tenant' || isTenantProfileComplete(user)) {
+    return null;
+  }
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">

@@ -31,7 +31,7 @@ import type { Page } from '@/app/dashboard/navigateToPage';
 import { useFileViewer } from '@/context/FileViewerContext';
 import { AttentionCard } from './AttentionCard';
 import { ProfileCompletionBanner } from './ProfileCompletionBanner';
-import { perFrequency } from '@/lib/paymentFrequency';
+import { rentPeriod } from '@/lib/paymentFrequency';
 
 interface TenantDashboardProps {
   onNavigate?: (page: Page) => void;
@@ -266,8 +266,8 @@ export function TenantDashboard({ onNavigate }: TenantDashboardProps = {}) {
                 {rent.serviceCharge > 0 ? 'Rent + Service Charge' : 'Rent'}
               </p>
               <p className="text-lg font-semibold">
-                ₦{(rent.rentAmount + rent.serviceCharge).toLocaleString()}/
-                {perFrequency(rent.paymentFrequency)}
+                ₦{(rent.rentAmount + rent.serviceCharge).toLocaleString()}
+                {rentPeriod(rent.paymentFrequency)}
               </p>
               {rent.serviceCharge > 0 && (
                 <p className="mt-0.5 text-xs text-gray-400">

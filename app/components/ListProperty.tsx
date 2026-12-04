@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCreateProperty } from '@/hooks/useProperties';
+import { NIGERIAN_STATES } from '@/lib/nigeriaStates';
 import { api } from '@/lib/apiClient';
 import { uploadFile, uploadsEnabled, type UploadedFile } from '@/lib/uploadClient';
 
@@ -174,25 +175,6 @@ export function ListProperty({ userRole }: ListPropertyProps) {
     'Gas Included',
     'Internet Included',
     'Waste Management Included',
-  ];
-
-  const nigerianStates = [
-    'Lagos',
-    'Abuja (FCT)',
-    'Kano',
-    'Rivers',
-    'Kaduna',
-    'Oyo',
-    'Delta',
-    'Edo',
-    'Ogun',
-    'Katsina',
-    'Plateau',
-    'Anambra',
-    'Enugu',
-    'Abia',
-    'Imo',
-    'Kwara',
   ];
 
   // What each step needs before the next one opens, so a half-filled form
@@ -517,7 +499,7 @@ export function ListProperty({ userRole }: ListPropertyProps) {
                 className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
               >
                 <option value="">Select State</option>
-                {nigerianStates.map((state) => (
+                {NIGERIAN_STATES.map((state) => (
                   <option key={state} value={state}>
                     {state}
                   </option>

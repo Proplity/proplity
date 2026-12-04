@@ -17,6 +17,7 @@ import {
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { uploadFile, uploadsEnabled } from '@/lib/uploadClient';
 import { api } from '@/lib/apiClient';
+import { propertyPhotos } from '@/lib/propertyPhotos';
 import type { PropertyDetail } from '@/lib/api/types';
 
 interface PropertyPhotoManagerProps {
@@ -150,13 +151,7 @@ export function PropertyPhotoManager({
     }
   };
 
-  const allDisplayPhotos = Array.from(
-    new Set(
-      [property.imageUrl, property.exteriorPhotoUrl, ...(property.photoUrls ?? [])].filter(
-        (u): u is string => Boolean(u),
-      ),
-    ),
-  );
+  const allDisplayPhotos = propertyPhotos(property);
 
   return (
     <>
