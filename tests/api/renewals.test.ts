@@ -12,6 +12,7 @@ import {
 import { authCookie } from '../helpers/auth';
 import { apiFetch } from '../helpers/client';
 import { ensureDefaultAgreementData } from '../../lib/agreements';
+import { renewalEndDate } from '../../lib/rentRenewal';
 
 // Owner request of 2026-10-25: renewing a rent with a new agreement, reminders as a rent ends or an
 // agreement waits, and renewals prepared automatically -- each switched on and off by the admin.
@@ -144,7 +145,8 @@ describe('renewing a rent with a new agreement', () => {
     });
     expect(next.startDate.getTime()).toBe(w.rent.endDate.getTime() + DAY);
     // 364 days between the dates is a twelve month term, so the next one is twelve months too.
-    expect(next.endDate.getUTCFullYear() - next.startDate.getUTCFullYear()).toBe(1);
+    // (Compared by date, not by calendar year: a term starting on 1 January ends in the same year.)
+    expect(next.endDate.getTime()).toBe(renewalEndDate(next.startDate, 12).getTime());
     // The running rent carries on until the new one starts.
     expect((await testPrisma.rent.findUniqueOrThrow({ where: { id: w.rent.id } })).status).toBe(
       'ACTIVE',
