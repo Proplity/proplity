@@ -3,7 +3,7 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle, Lock, AlertCircle } from 'lucide-react';
+import { CheckCircle, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { LogoIcon } from '../components/Logo';
 import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from '@/lib/passwordPolicy';
 
@@ -12,7 +12,7 @@ function VerifyEmailContent() {
   const token = searchParams.get('token');
 
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -26,19 +26,14 @@ function VerifyEmailContent() {
       return;
     }
     // Password is optional here -- a self-registered user already set one
-    // at signup and can leave both fields blank to just activate. An
-    // invited user (no password yet) must fill them in. Either way, if
-    // anything was typed, it has to be valid.
-    const settingPassword = password.length > 0 || confirmPassword.length > 0;
-    if (settingPassword) {
-      if (password.length < MIN_PASSWORD_LENGTH) {
-        setError(`${PASSWORD_TOO_SHORT}.`);
-        return;
-      }
-      if (password !== confirmPassword) {
-        setError('Passwords do not match.');
-        return;
-      }
+    // at signup and can leave it blank to just activate. An invited user
+    // (no password yet) must fill it in. Either way, if anything was typed,
+    // it has to be valid. There is no confirm field: the eye button lets
+    // them check what they typed instead.
+    const settingPassword = password.length > 0;
+    if (settingPassword && password.length < MIN_PASSWORD_LENGTH) {
+      setError(`${PASSWORD_TOO_SHORT}.`);
+      return;
     }
 
     setSubmitting(true);
@@ -99,7 +94,7 @@ function VerifyEmailContent() {
           <h1 className="mb-2 text-3xl font-bold">Activate Your Account</h1>
           <p className="text-gray-600">
             Confirm your email to activate your account. Already set a password when you signed up?
-            Leave the fields below blank.
+            Leave the field below blank.
           </p>
         </div>
 
@@ -112,33 +107,31 @@ function VerifyEmailContent() {
           )}
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="activation-password"
+                className="mb-2 block text-sm font-medium text-gray-700"
+              >
                 New Password <span className="font-normal text-gray-400">(optional)</span>
               </label>
               <div className="relative">
                 <Lock className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 transform text-gray-400" />
                 <input
-                  type="password"
+                  id="activation-password"
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Leave blank to keep your current password"
-                  className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  autoComplete="new-password"
+                  className="w-full rounded-lg border border-gray-300 py-3 pr-12 pl-10 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 />
-              </div>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Confirm Password <span className="font-normal text-gray-400">(optional)</span>
-              </label>
-              <div className="relative">
-                <Lock className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 transform text-gray-400" />
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-10 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
               </div>
             </div>
 
