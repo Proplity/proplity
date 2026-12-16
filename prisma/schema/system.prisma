@@ -127,3 +127,14 @@ model SystemSettings {
   autoRenewalDaysBefore                Int                @default(60)
   updatedAt                            DateTime           @updatedAt
 }
+
+// The Terms of Service and Privacy Policy, once an admin has saved their own wording. With no row
+// for a key the draft in lib/legalDefaults.ts is shown. `reviewed` is the admin's statement that a
+// lawyer has checked this text; until then the public page says it is a draft.
+model LegalDocument {
+  key         String   @id
+  body        String
+  reviewed    Boolean  @default(false)
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}

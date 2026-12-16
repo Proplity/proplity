@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Logo } from './Logo';
+import { legalHref } from '@/lib/legalDefaults';
 import {
   MapPin,
   Bed,
@@ -696,7 +697,10 @@ export function PublicPropertyDetail({ propertyId, hideNav = false }: PublicProp
               <ul className="space-y-2">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a href="#" className="text-xs transition-colors hover:text-white">
+                    <a
+                      href={legalHref(l) ?? '#'}
+                      className="text-xs transition-colors hover:text-white"
+                    >
                       {l}
                     </a>
                   </li>
