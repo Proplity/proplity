@@ -376,11 +376,21 @@ export function PropertyApplicationForm({
                 />
                 <span className="ml-2 text-sm text-gray-700">
                   I confirm that all information provided is accurate and I agree to the{' '}
-                  <a href="#" className="text-blue-600 hover:text-blue-700">
+                  <a
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener"
+                    className="text-blue-600 hover:text-blue-700"
+                  >
                     Terms and Conditions
                   </a>
                   ,{' '}
-                  <a href="#" className="text-blue-600 hover:text-blue-700">
+                  <a
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener"
+                    className="text-blue-600 hover:text-blue-700"
+                  >
                     Privacy Policy
                   </a>
                   , and authorize a background and credit check.

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from './Logo';
+import { legalHref } from '@/lib/legalDefaults';
 import { MarketingNav } from './MarketingNav';
 import { CheckCircle, Star } from 'lucide-react';
 import { subscriptionsEnabled } from '@/lib/subscriptions';
@@ -357,7 +358,10 @@ export function PricingPage() {
               <ul className="space-y-2">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a href="#" className="text-xs transition-colors hover:text-white">
+                    <a
+                      href={legalHref(l) ?? '#'}
+                      className="text-xs transition-colors hover:text-white"
+                    >
                       {l}
                     </a>
                   </li>

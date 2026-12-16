@@ -302,7 +302,14 @@ export function Login({ onLogin, onSwitchToRegister, onForgotPassword }: LoginPr
 
         {/* Footer */}
         <p className="mt-6 text-center text-xs text-gray-500">
-          By signing in, you agree to our Terms of Service and Privacy Policy
+          By signing in, you agree to our{' '}
+          <a href="/terms" target="_blank" rel="noopener" className="underline">
+            Terms of Service
+          </a>{' '}
+          and{' '}
+          <a href="/privacy" target="_blank" rel="noopener" className="underline">
+            Privacy Policy
+          </a>
         </p>
       </div>
     </div>
