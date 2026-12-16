@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Logo } from './Logo';
+import { legalHref } from '@/lib/legalDefaults';
 import { MarketingNav } from './MarketingNav';
 import { subscriptionsEnabled } from '@/lib/subscriptions';
 import {
@@ -503,7 +504,10 @@ export function ContactPage() {
               <ul className="space-y-2">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a href="#" className="text-xs transition-colors hover:text-white">
+                    <a
+                      href={legalHref(l) ?? '#'}
+                      className="text-xs transition-colors hover:text-white"
+                    >
                       {l}
                     </a>
                   </li>

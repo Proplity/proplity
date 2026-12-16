@@ -369,8 +369,17 @@ export function ScheduleViewing({
                   required
                 />
                 <span className="ml-2 text-sm text-gray-700">
-                  I agree to the viewing terms and understand that I may be asked to provide ID upon
-                  arrival. I will notify the property manager if I need to cancel or reschedule.
+                  I agree to the{' '}
+                  <a
+                    href="/terms#listings-and-viewings"
+                    target="_blank"
+                    rel="noopener"
+                    className="text-blue-600 hover:underline"
+                  >
+                    viewing terms
+                  </a>{' '}
+                  and understand that I may be asked to provide ID upon arrival. I will notify the
+                  property manager if I need to cancel or reschedule.
                 </span>
               </label>
             </div>

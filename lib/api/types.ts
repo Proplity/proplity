@@ -387,6 +387,16 @@ export type PlatformSettings = {
   autoRenewalDaysBefore: number;
 };
 
+/** A legal page as the admin editor reads it (GET /admin/legal). */
+export type AdminLegalDocument = {
+  key: 'terms' | 'privacy';
+  title: string;
+  body: string;
+  defaultBody: string;
+  reviewed: boolean;
+  updatedAt: string | null;
+};
+
 /** Platform Settings as the admin screen reads them: the settings plus what the deployment allows. */
 export type AdminPlatformSettings = PlatformSettings & {
   deploymentAllows: { autopay: boolean; retention: boolean };

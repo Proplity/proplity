@@ -856,17 +856,17 @@ export function LandingPage() {
               <h4 className="mb-4 font-semibold text-white">Legal</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <a href="#" className="hover:text-white">
+                  <a href="/privacy" className="hover:text-white">
                     Privacy Policy
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-white">
+                  <a href="/terms" className="hover:text-white">
                     Terms of Service
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-white">
+                  <a href="/privacy#your-data-rights" className="hover:text-white">
                     NDPR Compliance
                   </a>
                 </li>

@@ -67,6 +67,7 @@ import type {
   TenantDashboardSummary,
   VendorDashboardSummary,
   AdminBreakdownSummary,
+  AdminLegalDocument,
   AdminDashboardSummary,
   AdminReportsSummary,
   PropertyViewing,
@@ -574,6 +575,14 @@ export const api = {
         apiClient.get<
           Paginated<AuditLog> & { facets?: { actions: string[]; entityTypes: string[] } }
         >('/api/v1/admin/audit-logs', { params }),
+    },
+    legal: {
+      list: () => apiClient.get<{ data: AdminLegalDocument[] }>('/api/v1/admin/legal'),
+      update: (key: AdminLegalDocument['key'], body: { body: string; reviewed: boolean }) =>
+        apiClient.put<{ data: Omit<AdminLegalDocument, 'defaultBody'> }>(
+          `/api/v1/admin/legal/${key}`,
+          body,
+        ),
     },
     plans: {
       list: () => apiClient.get<{ data: Plan[] }>('/api/v1/admin/plans'),
