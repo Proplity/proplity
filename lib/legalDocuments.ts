@@ -10,20 +10,9 @@ export type LegalDocumentView = {
   updatedAt: Date | null;
 };
 
-/**
- * The saved text of a legal page, or the built-in draft when nothing has been saved. Never writes.
- *
- * If the table cannot be read (for example a database that has not had the `LegalDocument`
- * migration yet), the public page shows the built-in draft instead of an error page, and the
- * failure is logged. A visitor must always be able to read the Terms and Privacy Policy.
- */
+/** The saved text of a legal page, or the built-in draft when nothing has been saved. Never writes. */
 export async function getLegalDocument(key: LegalKey): Promise<LegalDocumentView> {
-  let row: { body: string; reviewed: boolean; updatedAt: Date } | null = null;
-  try {
-    row = await prisma.legalDocument.findUnique({ where: { key } });
-  } catch (err) {
-    console.error(`Could not read the saved ${key} text; showing the built-in draft.`, err);
-  }
+  const row = await prisma.legalDocument.findUnique({ where: { key } });
   return {
     key,
     title: LEGAL_TITLES[key],
@@ -31,4 +20,19 @@ export async function getLegalDocument(key: LegalKey): Promise<LegalDocumentView
     reviewed: row?.reviewed ?? false,
     updatedAt: row?.updatedAt ?? null,
   };
+}
+
+/**
+ * For the public Terms and Privacy pages. Returns null when the saved text cannot be read (for
+ * example a database that has not had the `LegalDocument` migration yet), so the page can say
+ * "coming soon" instead of failing, and logs the error. The admin routes use `getLegalDocument`,
+ * which lets the error through so an admin never mistakes the draft for saved text.
+ */
+export async function getPublicLegalDocument(key: LegalKey): Promise<LegalDocumentView | null> {
+  try {
+    return await getLegalDocument(key);
+  } catch (err) {
+    console.error(`Could not read the ${key} text; the page shows "coming soon".`, err);
+    return null;
+  }
 }

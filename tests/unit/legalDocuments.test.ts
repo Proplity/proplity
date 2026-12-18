@@ -3,13 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const findUnique = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/db', () => ({ prisma: { legalDocument: { findUnique } } }));
 
-import { getLegalDocument } from '@/lib/legalDocuments';
+import { getLegalDocument, getPublicLegalDocument } from '@/lib/legalDocuments';
 import { LEGAL_DEFAULTS } from '@/lib/legalDefaults';
+
+const failRead = () => Promise.reject(new Error('The table `public.LegalDocument` does not exist'));
 
 describe('getLegalDocument', () => {
   beforeEach(() => {
     findUnique.mockReset();
-    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
   it('returns the saved text when an admin has saved one', async () => {
@@ -31,13 +32,26 @@ describe('getLegalDocument', () => {
     });
   });
 
-  it('returns the built-in draft, not an error, when the table cannot be read', async () => {
-    findUnique.mockRejectedValue(new Error('The table `public.LegalDocument` does not exist'));
-    expect(await getLegalDocument('terms')).toMatchObject({
-      body: LEGAL_DEFAULTS.terms,
-      reviewed: false,
-      updatedAt: null,
-    });
+  it('lets a read error through, so the admin editor never shows the draft as saved text', async () => {
+    findUnique.mockImplementation(failRead);
+    await expect(getLegalDocument('terms')).rejects.toThrow('does not exist');
+  });
+});
+
+describe('getPublicLegalDocument', () => {
+  beforeEach(() => {
+    findUnique.mockReset();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('returns the text like getLegalDocument when it can be read', async () => {
+    findUnique.mockResolvedValue(null);
+    expect(await getPublicLegalDocument('terms')).toMatchObject({ body: LEGAL_DEFAULTS.terms });
+  });
+
+  it('returns null, not the draft and not an error, when the text cannot be read', async () => {
+    findUnique.mockImplementation(failRead);
+    expect(await getPublicLegalDocument('terms')).toBeNull();
     expect(console.error).toHaveBeenCalled();
   });
 });
