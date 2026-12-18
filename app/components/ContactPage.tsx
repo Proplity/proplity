@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Logo } from './Logo';
+import Link from 'next/link';
+import { MarketingFooter } from './MarketingFooter';
 import { MarketingNav } from './MarketingNav';
-import { subscriptionsEnabled } from '@/lib/subscriptions';
 import {
   Mail,
   Phone,
@@ -11,6 +11,7 @@ import {
   ChevronDown,
   ChevronUp,
   MessageCircle,
+  ArrowRight,
   ExternalLink,
   Send,
 } from 'lucide-react';
@@ -379,13 +380,13 @@ export function ContactPage() {
               <p className="mb-4 text-xs leading-relaxed text-gray-500">
                 Looking for quick answers? Browse our detailed guides and help documentation.
               </p>
-              <a
-                href="#"
+              <Link
+                href="/proplity-guide"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
               >
-                Visit Help Center
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+                Open the Platform Guide
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
             {/* Live Chat */}
@@ -451,7 +452,9 @@ export function ContactPage() {
                 </div>
 
                 <a
-                  href="#"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
                 >
                   View on Map
@@ -464,7 +467,7 @@ export function ContactPage() {
       </section>
 
       {/* ── FAQ ── */}
-      <section className="bg-white px-6 py-16">
+      <section id="faq" className="scroll-mt-16 bg-white px-6 py-16">
         <div className="mx-auto max-w-3xl">
           <div className="mb-10 text-center">
             <h2 className="mb-2 text-2xl font-bold text-gray-900">Contact FAQ</h2>
@@ -479,43 +482,9 @@ export function ContactPage() {
       </section>
 
       {/* ── Footer ── */}
-      <footer className="mt-auto bg-gray-900 px-6 py-12 text-gray-400">
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 md:grid-cols-4">
-          <div>
-            <Logo className="opacity-90 brightness-0 invert" />
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
-              Nigeria&apos;s first AI-native property management platform. Built for the realities
-              of the modern rental market.
-            </p>
-          </div>
-          {[
-            {
-              heading: 'Product',
-              links: subscriptionsEnabled()
-                ? ['Features', 'Pricing', 'Blog', 'Integrations']
-                : ['Features', 'Blog', 'Integrations'],
-            },
-            { heading: 'Company', links: ['About Us', 'Careers', 'Contact'] },
-            { heading: 'Legal', links: ['Privacy Policy', 'Terms of Service'] },
-          ].map((col) => (
-            <div key={col.heading}>
-              <p className="mb-3 text-sm font-semibold text-white">{col.heading}</p>
-              <ul className="space-y-2">
-                {col.links.map((l) => (
-                  <li key={l}>
-                    <a href="#" className="text-xs transition-colors hover:text-white">
-                      {l}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div className="mx-auto mt-10 max-w-5xl border-t border-gray-800 pt-6 text-center text-xs text-gray-600">
-          © 2026 Proplity. All rights reserved.
-        </div>
-      </footer>
+      <div className="mt-auto">
+        <MarketingFooter />
+      </div>
     </div>
   );
 }

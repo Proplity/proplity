@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Logo } from './Logo';
+import { MarketingFooter } from './MarketingFooter';
 import { MarketingNav } from './MarketingNav';
 import { WatchDemoModal } from './WatchDemoModal';
 import { FEATURED_GRADIENTS, FeaturedPropertyModal, featuredFields } from './FeaturedPropertyModal';
@@ -777,107 +777,7 @@ export function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 py-12 text-gray-400">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-8 grid grid-cols-1 gap-8 md:grid-cols-4">
-            <div>
-              <div className="mb-4">
-                <Logo className="text-white" />
-              </div>
-              <p className="text-sm">
-                Nigeria&apos;s most trusted AI-native property management platform
-              </p>
-            </div>
-            <div>
-              <h4 className="mb-4 font-semibold text-white">Product</h4>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link
-                    href="/proplity-guide"
-                    className="font-medium text-blue-400 hover:text-white"
-                  >
-                    Platform Role Guide (100+ Screenshots)
-                  </Link>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-white">
-                    Features
-                  </a>
-                </li>
-                {subscriptionsEnabled() && (
-                  <li>
-                    <a href="#pricing" className="hover:text-white">
-                      Pricing
-                    </a>
-                  </li>
-                )}
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setIsDemoOpen(true)}
-                    className="hover:text-white"
-                  >
-                    Demo
-                  </button>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-white">
-                    FAQ
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="mb-4 font-semibold text-white">Company</h4>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <a href="#" className="hover:text-white">
-                    About Us
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-white">
-                    Blog
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-white">
-                    Careers
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-white">
-                    Contact
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="mb-4 font-semibold text-white">Legal</h4>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <a href="#" className="hover:text-white">
-                    Privacy Policy
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-white">
-                    Terms of Service
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-white">
-                    NDPR Compliance
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-gray-800 pt-8 text-center text-sm">
-            <p>&copy; 2026 Proplity. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter onDemoClick={() => setIsDemoOpen(true)} />
 
       <WatchDemoModal isOpen={isDemoOpen} onClose={() => setIsDemoOpen(false)} />
     </div>

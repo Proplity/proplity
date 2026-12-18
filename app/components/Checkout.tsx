@@ -397,7 +397,12 @@ export function Checkout({ plan, initialCycle = 'monthly', onBack, onComplete }:
                 />
                 <span className="ml-2 text-sm text-gray-700">
                   I agree to the{' '}
-                  <a href="#" className="text-blue-600 hover:text-blue-700">
+                  <a
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener"
+                    className="text-blue-600 hover:text-blue-700"
+                  >
                     Terms of Service
                   </a>{' '}
                   and understand that my subscription will auto-renew unless cancelled.

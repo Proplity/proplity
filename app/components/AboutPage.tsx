@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { Logo } from './Logo';
+import { MarketingFooter } from './MarketingFooter';
 import { MarketingNav } from './MarketingNav';
-import { subscriptionsEnabled } from '@/lib/subscriptions';
 import {
   Users,
   TrendingUp,
@@ -389,43 +388,7 @@ export function AboutPage() {
       </section>
 
       {/* ── Footer ── */}
-      <footer className="bg-gray-900 px-6 py-12 text-gray-400">
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 md:grid-cols-4">
-          <div>
-            <Logo className="opacity-90 brightness-0 invert" />
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
-              Nigeria&apos;s first AI-native property management platform. Built for the realities
-              of the modern rental market.
-            </p>
-          </div>
-          {[
-            {
-              heading: 'Product',
-              links: subscriptionsEnabled()
-                ? ['Features', 'Pricing', 'Blog', 'Integrations']
-                : ['Features', 'Blog', 'Integrations'],
-            },
-            { heading: 'Company', links: ['About Us', 'Careers', 'Contact'] },
-            { heading: 'Legal', links: ['Privacy Policy', 'Terms of Service'] },
-          ].map((col) => (
-            <div key={col.heading}>
-              <p className="mb-3 text-sm font-semibold text-white">{col.heading}</p>
-              <ul className="space-y-2">
-                {col.links.map((l) => (
-                  <li key={l}>
-                    <a href="#" className="text-xs transition-colors hover:text-white">
-                      {l}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div className="mx-auto mt-10 max-w-5xl border-t border-gray-800 pt-6 text-center text-xs text-gray-600">
-          © 2026 Proplity. All rights reserved.
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }
