@@ -21,3 +21,18 @@ export async function getLegalDocument(key: LegalKey): Promise<LegalDocumentView
     updatedAt: row?.updatedAt ?? null,
   };
 }
+
+/**
+ * For the public Terms and Privacy pages. Returns null when the saved text cannot be read (for
+ * example a database that has not had the `LegalDocument` migration yet), so the page can say
+ * "coming soon" instead of failing, and logs the error. The admin routes use `getLegalDocument`,
+ * which lets the error through so an admin never mistakes the draft for saved text.
+ */
+export async function getPublicLegalDocument(key: LegalKey): Promise<LegalDocumentView | null> {
+  try {
+    return await getLegalDocument(key);
+  } catch (err) {
+    console.error(`Could not read the ${key} text; the page shows "coming soon".`, err);
+    return null;
+  }
+}
