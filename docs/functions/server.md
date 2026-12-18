@@ -89,11 +89,12 @@ Server-only helpers (they import `lib/db.ts` or read secrets). The browser-side 
 
 ## Legal pages
 
-| File                    | Exports                                                     | Description                                                                            |
-| :---------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------- |
-| `lib/legalDocuments.ts` | `getLegalDocument`                                          | The saved Terms or Privacy text, or the built-in draft; never writes                   |
-| `lib/legalDefaults.ts`  | `LEGAL_DEFAULTS`, `LEGAL_TITLES`, `LEGAL_KEYS`, `legalHref` | The draft wording and where footer links go. No secrets, so the browser imports it too |
-| `lib/legalText.ts`      | `parseLegalText`, `headingId`                               | The plain-text format: `## ` headings, `- ` lists, paragraphs                          |
+| File                    | Exports                                                     | Description                                                                                                                                |
+| :---------------------- | :---------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/legalDocuments.ts` | `getLegalDocument`                                          | The saved Terms or Privacy text, or the built-in draft; never writes                                                                       |
+| `lib/legalDocuments.ts` | `getPublicLegalDocument`                                    | Same as `getLegalDocument` for the public pages, but returns null (and logs) when the text cannot be read, so the page shows "Coming soon" |
+| `lib/legalDefaults.ts`  | `LEGAL_DEFAULTS`, `LEGAL_TITLES`, `LEGAL_KEYS`, `legalHref` | The draft wording and where footer links go. No secrets, so the browser imports it too                                                     |
+| `lib/legalText.ts`      | `parseLegalText`, `headingId`                               | The plain-text format: `## ` headings, `- ` lists, paragraphs                                                                              |
 
 ## Platform
 
