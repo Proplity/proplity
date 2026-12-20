@@ -138,3 +138,15 @@ model LegalDocument {
   updatedById String?
   updatedAt   DateTime @updatedAt
 }
+
+// The details on the public Contact page, once an admin has saved their own. With no row the
+// built-in details in lib/contactDetails.ts are shown. An empty value hides that item on the page.
+model ContactDetails {
+  id          String   @id @default("global")
+  email       String   @default("")
+  phone       String   @default("")
+  whatsapp    String   @default("")
+  offices     Json     @default("[]")
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
