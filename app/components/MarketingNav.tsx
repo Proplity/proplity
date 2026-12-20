@@ -34,7 +34,7 @@ const NAV_LINKS = [
 export function MarketingNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user } = useAuth();
-  const ctaHref = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/login';
+  const ctaHref = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/register';
   const ctaLabel = user ? 'Go to Dashboard' : 'Get Started';
 
   const navLinks = subscriptionsEnabled()
