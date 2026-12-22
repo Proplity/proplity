@@ -1,6 +1,7 @@
 // Proplity Progressive Web App (PWA) Service Worker
-const CACHE_NAME = 'proplity-pwa-v1';
+const CACHE_NAME = 'proplity-pwa-v2';
 const OFFLINE_URL = '/offline';
+const NAVIGATION_TIMEOUT_MS = 5000;
 
 const PRECACHE_ASSETS = [
   '/',
@@ -53,7 +54,7 @@ self.addEventListener('fetch', (event) => {
   // Navigation requests: Network-first, fallback to cache, then offline page
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
+      fetchWithTimeout(event.request, NAVIGATION_TIMEOUT_MS)
         .then((response) => {
           if (response.status === 200) {
             const clone = response.clone();
@@ -75,7 +76,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Assets (_next/static, icons, images): Cache-first with network refresh
+  // Next.js static assets are content-hashed and immutable. Cache-first avoids
+  // a redundant network request on every navigation and keeps cached chunks
+  // available when the connection drops.
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
@@ -86,26 +89,41 @@ self.addEventListener('fetch', (event) => {
   ) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
-        if (cached) {
-          // Refresh in background
-          fetch(event.request)
-            .then((res) => {
-              if (res.status === 200) {
-                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, res));
-              }
-            })
-            .catch(() => {});
-          return cached;
-        }
+        if (cached) return cached;
 
-        return fetch(event.request).then((networkRes) => {
-          if (networkRes.status === 200) {
-            const clone = networkRes.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return networkRes;
-        });
+        return fetch(event.request)
+          .then((networkRes) => {
+            if (networkRes.status === 200) {
+              const clone = networkRes.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return networkRes;
+          })
+          .catch(() =>
+            new Response('', {
+              status: 503,
+              statusText: 'Offline',
+              headers: { 'Content-Type': assetContentType(url.pathname) },
+            }),
+          );
       }),
     );
   }
 });
+
+function fetchWithTimeout(request, timeoutMs) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timeout));
+}
+
+function assetContentType(pathname) {
+  if (pathname.endsWith('.js')) return 'text/javascript';
+  if (pathname.endsWith('.css')) return 'text/css';
+  if (pathname.endsWith('.svg')) return 'image/svg+xml';
+  if (pathname.endsWith('.png')) return 'image/png';
+  if (pathname.endsWith('.jpg') || pathname.endsWith('.jpeg')) return 'image/jpeg';
+  if (pathname.endsWith('.woff2')) return 'font/woff2';
+  return 'application/octet-stream';
+}

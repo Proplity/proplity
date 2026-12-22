@@ -158,7 +158,20 @@ function ResetPasswordContent() {
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-linear-to-br from-blue-50 via-white to-green-50 p-6">
+          <div
+            role="status"
+            aria-live="polite"
+            className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 text-center shadow-lg"
+          >
+            <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+            <p className="text-gray-600">Loading password reset…</p>
+          </div>
+        </main>
+      }
+    >
       <ResetPasswordContent />
     </Suspense>
   );
