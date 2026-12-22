@@ -397,6 +397,18 @@ export type AdminLegalDocument = {
   updatedAt: string | null;
 };
 
+/** The public Contact page's details as the admin editor reads them (GET /admin/contact). */
+export type ContactOfficeInput = { city: string; address: string; phone: string; email: string };
+export type AdminContactDetails = {
+  email: string;
+  phone: string;
+  whatsapp: string;
+  offices: ContactOfficeInput[];
+  updatedAt: string | null;
+  /** The built-in details, for the "use the built-in details" button. */
+  defaults: Omit<AdminContactDetails, 'updatedAt' | 'defaults'>;
+};
+
 /** Platform Settings as the admin screen reads them: the settings plus what the deployment allows. */
 export type AdminPlatformSettings = PlatformSettings & {
   deploymentAllows: { autopay: boolean; retention: boolean };
