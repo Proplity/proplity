@@ -4,14 +4,12 @@ import { useProperties } from '@/hooks/useProperties';
 import { useAdCampaign, useCreateAdCampaign, useCancelAdCampaign } from '@/hooks/useAdCampaigns';
 import type { Property } from '@/lib/api/types';
 import {
-  Search,
   MapPin,
   Bed,
   Bath,
   Square,
   Shield,
   CheckCircle,
-  Star,
   Megaphone,
   X,
   AlertTriangle,
@@ -116,7 +114,6 @@ export function PropertyDiscovery({ onNavigate }: PropertyDiscoveryProps) {
   const [now] = useState(() => Date.now());
   const { user } = useAuth();
   const { data: properties, loading, error } = useProperties();
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [adModal, setAdModal] = useState<{
     type: 'create' | 'cancel';
@@ -186,30 +183,7 @@ export function PropertyDiscovery({ onNavigate }: PropertyDiscoveryProps) {
     <div className="space-y-6 p-6">
       <div>
         <h1 className="mb-1 text-2xl font-semibold">Discover Properties</h1>
-        <p className="text-gray-600">AI-powered property search with verified listings</p>
-      </div>
-
-      {/* AI Search Bar */}
-      <div className="rounded-lg bg-gradient-to-r from-blue-50 to-green-50 p-6">
-        <div className="mb-3 flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
-            <Star className="h-4 w-4 text-white" />
-          </div>
-          <h3 className="font-semibold">AI-Powered Search</h3>
-        </div>
-        <div className="relative">
-          <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 transform text-gray-400" />
-          <input
-            type="text"
-            placeholder='Try: "3-bedroom flat in Lekki, max ₦800k p.a., ground floor, good security, near a school"'
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 py-3 pr-4 pl-12 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          />
-        </div>
-        <p className="mt-2 text-xs text-gray-600">
-          Our AI understands natural language and finds the best matches for you
-        </p>
+        <p className="text-gray-600">Browse verified listings</p>
       </div>
 
       {/* Filters */}
