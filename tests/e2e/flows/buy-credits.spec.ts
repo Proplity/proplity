@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../helpers/test';
 import { loginAs } from '../helpers/auth';
 
 // A manager buys a pack of credits with a card. Needs a seeded database and the mock card gateway

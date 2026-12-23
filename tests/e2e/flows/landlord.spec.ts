@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { loginAs } from '../helpers/auth';
 
 // Regression test for a gap found during the testing-guide audit: the

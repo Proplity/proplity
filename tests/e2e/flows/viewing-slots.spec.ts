@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../helpers/test';
 import { loginAs } from '../helpers/auth';
 
 // A property is viewed by one person at a time (ISS-104). The server's rule is covered in

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { loginAs } from '../helpers/auth';
 
 // An admin opens the rent agreement settings. Needs a reachable, seeded database; the starting

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../helpers/test';
 
 // Needs a reachable, seeded database -- the landing page's featured
 // section shows real published properties, not sample data.

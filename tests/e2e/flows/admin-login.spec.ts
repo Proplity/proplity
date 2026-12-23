@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { SEED_PASSWORD, loginAs } from '../helpers/auth';
 
 // Administrators sign in at /admin/login and only there; everyone else signs in at /login and
