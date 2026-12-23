@@ -1,11 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import Link from 'next/link';
 import { MarketingFooter } from './MarketingFooter';
 import { MarketingNav } from './MarketingNav';
-import { WatchDemoModal } from './WatchDemoModal';
-import { FEATURED_GRADIENTS, FeaturedPropertyModal, featuredFields } from './FeaturedPropertyModal';
+import { FEATURED_GRADIENTS, featuredFields } from './featuredPropertyPresentation';
 import { useProperties } from '@/hooks/useProperties';
 import { useAuth } from '@/context/AuthContext';
 import { subscriptionsEnabled } from '@/lib/subscriptions';
@@ -29,6 +29,15 @@ import {
   Wrench,
   Bell,
 } from 'lucide-react';
+
+const WatchDemoModal = dynamic(
+  () => import('./WatchDemoModal').then((module) => module.WatchDemoModal),
+  { ssr: false },
+);
+const FeaturedPropertyModal = dynamic(
+  () => import('./FeaturedPropertyModal').then((module) => module.FeaturedPropertyModal),
+  { ssr: false },
+);
 
 export function LandingPage() {
   const { user } = useAuth();
@@ -137,15 +146,12 @@ export function LandingPage() {
                     className="w-full min-w-0 py-3 text-gray-700 focus:outline-none"
                   />
                 </div>
-                <button
-                  onClick={() => {
-                    // Scroll to properties section
-                    document.getElementById('properties')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
+                <Link
+                  href="#properties"
                   className="rounded-xl bg-blue-600 px-8 py-3 font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-700"
                 >
                   Find Property
-                </button>
+                </Link>
               </div>
               <p className="mt-3 text-sm text-gray-500">
                 🏠 Browse 6 available properties • 🔍 AI-powered search • ✅ Verified listings
@@ -585,7 +591,28 @@ export function LandingPage() {
             </p>
           </div>
 
-          {featuredLoading && <p className="text-center text-gray-500">Loading properties…</p>}
+          {featuredLoading && (
+            <div
+              role="status"
+              aria-label="Loading featured properties"
+              className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div
+                  key={index}
+                  aria-hidden="true"
+                  className="overflow-hidden rounded-xl border border-gray-200 bg-white"
+                >
+                  <div className="h-48 animate-pulse bg-gray-200" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-5 w-2/3 animate-pulse rounded bg-gray-200" />
+                    <div className="h-4 w-1/2 animate-pulse rounded bg-gray-100" />
+                    <div className="h-8 w-1/3 animate-pulse rounded bg-gray-100" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           {!featuredLoading && featured.length === 0 && (
             <p className="text-center text-gray-500">
               No properties are listed right now — check back soon.
@@ -779,7 +806,7 @@ export function LandingPage() {
       {/* Footer */}
       <MarketingFooter onDemoClick={() => setIsDemoOpen(true)} />
 
-      <WatchDemoModal isOpen={isDemoOpen} onClose={() => setIsDemoOpen(false)} />
+      {isDemoOpen && <WatchDemoModal isOpen onClose={() => setIsDemoOpen(false)} />}
     </div>
   );
 }
