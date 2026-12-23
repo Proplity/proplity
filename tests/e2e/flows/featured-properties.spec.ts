@@ -1,14 +1,23 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // Needs a reachable, seeded database -- the landing page's featured
 // section shows real published properties, not sample data.
 
+// Opens the home page and waits for the featured section to be on screen. The
+// page is streamed: the server's markup arrives in a hidden block and is moved
+// into place shortly after, and the browser can draw its own copy before that
+// happens. A plain `#properties` can then match the hidden copy, or both.
+async function openHome(page: Page) {
+  await page.goto('/');
+  const section = page.locator('#properties:visible');
+  await expect(section).toBeVisible();
+  return section;
+}
+
 test('featured property opens in a popup with arrows, and only View Details navigates', async ({
   page,
 }) => {
-  await page.goto('/');
-  const section = page.locator('#properties');
-  await section.scrollIntoViewIfNeeded();
+  const section = await openHome(page);
   const cards = section.getByRole('button');
   await expect(cards.first()).toBeVisible();
   const total = await cards.count();
@@ -45,8 +54,7 @@ test('featured property opens in a popup with arrows, and only View Details navi
 test("a featured card's own View Details button goes straight to a real property page", async ({
   page,
 }) => {
-  await page.goto('/');
-  const section = page.locator('#properties');
+  const section = await openHome(page);
   await section
     .getByRole('link', { name: /View Details/ })
     .first()
@@ -58,8 +66,7 @@ test("a featured card's own View Details button goes straight to a real property
 test('the home page search bar finds properties by location and can be cleared', async ({
   page,
 }) => {
-  await page.goto('/');
-  const section = page.locator('#properties');
+  const section = await openHome(page);
   const cards = section.getByRole('button').filter({ has: page.locator('h3') });
   await expect(cards.first()).toBeVisible();
   const firstTitle = await cards.first().locator('h3').innerText();
