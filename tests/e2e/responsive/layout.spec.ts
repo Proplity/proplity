@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../helpers/test';
 import { loginAs } from '../helpers/auth';
 
 // Layout regression guard for phones and tablets. Two things are checked on every page: the page

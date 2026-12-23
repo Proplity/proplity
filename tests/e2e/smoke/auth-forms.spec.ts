@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 
 // Checks the login/register/forgot-password forms render, link to each
 // other correctly, and enforce client-side required fields -- none of

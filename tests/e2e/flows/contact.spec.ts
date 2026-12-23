@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../helpers/test';
 
 // The contact form only claims "Message sent!" when the server says the email went out. The
 // route itself is covered in tests/api/contact.test.ts; here the answer is mocked so the page's

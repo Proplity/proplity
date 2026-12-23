@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { loginAs } from '../helpers/auth';
 
 // A manager opens a tenant's rent, sees the rent agreement card and starts making an agreement.

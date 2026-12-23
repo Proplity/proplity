@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 
 // These pages are fully static/server-rendered marketing content -- no
 // database round trip involved -- so this spec runs anywhere, including
