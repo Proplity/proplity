@@ -119,16 +119,30 @@ test.describe('admin sidebar drawer (needs a reachable, seeded database)', () =>
     }
     await expect(page.getByRole('button', { name: 'Sign Out' })).toBeInViewport();
 
-    // The users table scrolls inside its own box instead of cutting columns off.
+    // On a phone the users table is restacked into one card per user (`ResponsiveTables`), so
+    // Status and Actions are reached without scrolling sideways.
     await page.goto('/admin/users');
     await page.getByTitle('Switch to Table view').click();
     const table = page.locator('table').first();
-    await expect(table).toBeVisible();
-    const scrolls = await table.evaluate((el) => {
+    await expect(table).toHaveClass(/stack-on-phone/);
+    const firstUser = table.locator('tbody tr').first();
+    await expect(firstUser).toContainText('@');
+    await expect(firstUser.locator('td[data-label="Status"]')).toBeVisible();
+    await expect(firstUser.locator('td[data-label="Actions"]')).toBeVisible();
+
+    // An address with nowhere to break must wrap inside the card, not widen it. It is put in here
+    // so the check does not depend on which accounts earlier specs happened to create.
+    await firstUser
+      .locator('td[data-label="User"] p')
+      .last()
+      .evaluate((email) => {
+        email.textContent = 'anaddresswithnowheretobreakatallnotevenonce1234567890@example.com';
+      });
+    const spill = await table.evaluate((el) => {
       const box = el.parentElement as HTMLElement;
-      return getComputedStyle(box).overflowX === 'auto' && box.scrollWidth > box.clientWidth;
+      return box.scrollWidth - box.clientWidth;
     });
-    expect(scrolls).toBe(true);
+    expect(spill).toBeLessThanOrEqual(1);
   });
 
   test('desktop viewport keeps the sidebar static with no hamburger', async ({ page }) => {
