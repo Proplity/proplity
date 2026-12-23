@@ -3,6 +3,17 @@ import { loginAs } from '../helpers/auth';
 
 // Needs a reachable, seeded database.
 
+// The switch moves before the change is saved, so wait for the server's answer. Reloading or ending
+// the test sooner can drop the save.
+async function clickAndWaitForSave(page: import('@playwright/test').Page, name: string) {
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/v1/admin/settings') && response.request().method() === 'PATCH',
+  );
+  await page.getByRole('switch', { name }).click();
+  expect((await saved).ok()).toBe(true);
+}
+
 // The page has several switches, so each test asks for its own by name.
 async function flipAndRestore(page: import('@playwright/test').Page, name: string) {
   await page.goto('/admin/settings');
@@ -11,7 +22,7 @@ async function flipAndRestore(page: import('@playwright/test').Page, name: strin
   await expect(toggle).toBeVisible();
   const before = await toggle.getAttribute('aria-checked');
 
-  await toggle.click();
+  await clickAndWaitForSave(page, name);
   await expect(toggle).toHaveAttribute('aria-checked', before === 'true' ? 'false' : 'true');
 
   // Reload to confirm the change actually persisted server-side, not just
@@ -23,7 +34,7 @@ async function flipAndRestore(page: import('@playwright/test').Page, name: strin
   );
 
   // Flip it back so the suite is idempotent across runs.
-  await page.getByRole('switch', { name }).click();
+  await clickAndWaitForSave(page, name);
   await expect(page.getByRole('switch', { name })).toHaveAttribute('aria-checked', before ?? '');
 }
 
