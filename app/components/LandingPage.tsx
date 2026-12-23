@@ -207,7 +207,7 @@ export function LandingPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
-                href={user ? dashboardPath : '/login'}
+                href={user ? dashboardPath : '/register'}
                 className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-8 py-4 text-lg font-semibold text-white hover:bg-blue-700"
               >
                 {user ? 'Go to Dashboard' : 'Start Free Trial'}
