@@ -4,7 +4,7 @@ import { withAuth } from '@/lib/api/withAuth';
 import { handleApiError } from '@/lib/api/errors';
 import { canManageProperty } from '@/lib/api/propertyAccess';
 import { parseCsv } from '@/lib/csv';
-import { parseXlsx } from '@/lib/xlsx';
+import { SpreadsheetError, parseXlsx } from '@/lib/xlsx';
 import { getSystemSettings } from '@/lib/systemSettings';
 import { PlanLimitError, assertUnitCapacity } from '@/lib/plans';
 
@@ -123,6 +123,9 @@ export const POST = withAuth(
 
       return NextResponse.json({ data: { created, errors } }, { status: 201 });
     } catch (err) {
+      if (err instanceof SpreadsheetError) {
+        return NextResponse.json({ error: err.message, code: 'BAD_FILE' }, { status: 400 });
+      }
       if (err instanceof PlanLimitError) {
         return NextResponse.json(
           { error: err.message, code: err.code, ...err.details },

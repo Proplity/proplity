@@ -77,6 +77,12 @@ describe('Security Testing: Injection, Protocol Smuggling & Open Redirects', () 
       '//evil.com',
       '///evil.com',
       '/\\evil.com',
+      // Browsers delete tab, CR and LF from a URL, which turns these into `//evil.com`.
+      '/\t/evil.com',
+      '/\n/evil.com',
+      '/\r/evil.com',
+      '/\u0000/evil.com',
+      '/\\/evil.com',
       'javascript:alert(1)',
       'data:text/html,evil',
       '',
@@ -87,7 +93,13 @@ describe('Security Testing: Injection, Protocol Smuggling & Open Redirects', () 
       expect(safeRedirect(target)).toBeNull();
     }
 
-    const safeRedirects = ['/dashboard', '/properties/12345', '/admin/reports', '/proplity-guide'];
+    const safeRedirects = [
+      '/dashboard',
+      '/properties/12345',
+      '/admin/reports',
+      '/proplity-guide',
+      '/dashboard/tenants/abc?tab=notes#top',
+    ];
 
     for (const target of safeRedirects) {
       expect(safeRedirect(target)).toBe(target);

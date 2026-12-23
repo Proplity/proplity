@@ -11,6 +11,7 @@ import {
 } from '../helpers/fixtures';
 import { authCookie } from '../helpers/auth';
 import { apiFetch } from '../helpers/client';
+import { zipClaiming } from '../helpers/zip';
 
 // Owner decisions of 2026-10-23: a manager or landlord can put a building they already manage into
 // Proplity from a spreadsheet, without listing it. Those properties are kept for management only,
@@ -226,6 +227,25 @@ describe('importing properties, units and tenants from a file', () => {
     expect(noColumns.body.error).toMatch(/missing these columns/);
     const empty = await send(manager, new File([HEADER], 'x.csv', { type: 'text/csv' }));
     expect(empty.status).toBe(400);
+  });
+
+  it('refuses a spreadsheet that unpacks to far more than a sheet needs, and one that cannot be read', async () => {
+    const manager = await createUser(Role.MANAGER);
+    const before = await counts();
+    const xlsx = (bytes: Buffer, name = 'bomb.xlsx') =>
+      new File([new Uint8Array(bytes)], name, { type: 'application/octet-stream' });
+
+    // A few hundred bytes that claim 2 GB once opened: refused before anything is unpacked.
+    const bomb = await send(manager, xlsx(zipClaiming(2_000_000_000)));
+    expect(bomb.status).toBe(400);
+    expect(bomb.body.code).toBe('BAD_FILE');
+    expect(bomb.body.error).toMatch(/too large when opened/);
+
+    // Not a spreadsheet at all: a clear 400, not a server error.
+    const junk = await send(manager, xlsx(Buffer.from('this is not a zip file'), 'junk.xlsx'));
+    expect(junk.status).toBe(400);
+    expect(junk.body.code).toBe('BAD_FILE');
+    expect(await counts()).toEqual(before);
   });
 
   it('adds new units to a property that already exists and refuses units it already has', async () => {
