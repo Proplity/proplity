@@ -213,8 +213,14 @@ export type UploadPlan =
 
 export const api = {
   properties: {
-    list: (params?: { city?: string; state?: string; minBedrooms?: number }) =>
-      apiClient.get<Paginated<Property>>('/api/v1/properties', { params }),
+    list: (params?: {
+      city?: string;
+      state?: string;
+      minBedrooms?: number;
+      /** Free text: every word must be in the name, address, city or state (any case). */
+      q?: string;
+      limit?: number;
+    }) => apiClient.get<Paginated<Property>>('/api/v1/properties', { params }),
     mine: (params?: { page?: number; limit?: number }) =>
       apiClient.get<Paginated<Property>>('/api/v1/properties', {
         params: { scope: 'mine', ...params },
