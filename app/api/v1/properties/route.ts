@@ -86,6 +86,16 @@ export async function GET(req: NextRequest) {
     if (allPrivate.length > 0) where.id = { notIn: allPrivate.map((r) => r.propertyId) };
     if (city) where.city = city;
     if (state) where.state = state;
+    // Free-text search (the home page's search bar): every word has to appear in the name,
+    // address, city or state, in any case, so "lekki lagos" finds a Lekki address in Lagos.
+    const words = (searchParams.get('q') ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 5);
+    if (words.length > 0) {
+      where.AND = words.map((word) => ({
+        OR: (['name', 'address', 'city', 'state'] as const).map((field) => ({
+          [field]: { contains: word.slice(0, 60), mode: 'insensitive' },
+        })),
+      }));
+    }
     if (type) where.type = type as PropertyType;
     if (trustScoreMin) where.trustScore = { gte: Number(trustScoreMin) };
     if (powerReliabilityMin) where.powerReliabilityScore = { gte: Number(powerReliabilityMin) };
