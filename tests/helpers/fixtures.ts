@@ -102,6 +102,7 @@ export async function fillRateLimit(identifier: string, count = 5) {
 export async function createProperty(
   overrides: Partial<{
     name: string;
+    address: string;
     city: string;
     state: string;
     managerId: string | null;
@@ -116,7 +117,7 @@ export async function createProperty(
   return testPrisma.property.create({
     data: {
       name: overrides.name ?? unique('Property'),
-      address: '1 Test Street',
+      address: overrides.address ?? '1 Test Street',
       city: overrides.city ?? 'Lagos',
       state: overrides.state ?? 'Lagos',
       managerId: overrides.managerId ?? null,

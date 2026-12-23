@@ -34,6 +34,7 @@ import { toCsv } from '@/lib/csv';
 import type { Page } from '@/app/dashboard/navigateToPage';
 import { AttentionCard } from './AttentionCard';
 import { PlanUsageCard } from './PlanUsageCard';
+import { ShareWithManager } from './ShareWithManager';
 
 interface LandlordDashboardProps {
   onNavigate?: (page: Page) => void;
@@ -59,6 +60,7 @@ export function LandlordDashboard({ onNavigate }: LandlordDashboardProps = {}) {
   const { data: bankAccounts, loading: bankLoading } = useBankAccounts();
   const [inviteEmail, setInviteEmail] = useState('');
   const [showInviteForm, setShowInviteForm] = useState(false);
+  const [sharingCodeId, setSharingCodeId] = useState<string | null>(null);
 
   const generateCode = async () => {
     try {
@@ -553,7 +555,8 @@ export function LandlordDashboard({ onNavigate }: LandlordDashboardProps = {}) {
             <div>
               <h2 className="font-semibold text-gray-900">Manager Access Codes</h2>
               <p className="mt-0.5 text-xs text-gray-500">
-                Invite or generate a code for your Property Manager to link them to your portfolio.
+                Invite or generate a code for your Property Manager. Once they have used it, choose
+                which properties they look after.
               </p>
             </div>
           </div>
@@ -618,8 +621,8 @@ export function LandlordDashboard({ onNavigate }: LandlordDashboardProps = {}) {
           <p className="text-xs text-amber-800">
             <span className="font-semibold">How it works:</span> Generate a code and share it with
             the person you want to appoint as your Property Manager. They&apos;ll enter it during
-            registration. You can deactivate a code at any time to immediately revoke access — even
-            after they&apos;ve registered.
+            registration. After that, press &ldquo;Share properties&rdquo; to choose which of your
+            properties they look after.
           </p>
         </div>
 
@@ -671,6 +674,14 @@ export function LandlordDashboard({ onNavigate }: LandlordDashboardProps = {}) {
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
+                {item.linkedManager && (
+                  <button
+                    onClick={() => setSharingCodeId(sharingCodeId === item.id ? null : item.id)}
+                    className="flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-50"
+                  >
+                    <Building2 className="h-3.5 w-3.5" /> Share properties
+                  </button>
+                )}
                 {item.status === 'ACTIVE' && (
                   <button
                     onClick={() => copyCode(item.code)}
@@ -706,6 +717,11 @@ export function LandlordDashboard({ onNavigate }: LandlordDashboardProps = {}) {
                   )}
                 </button>
               </div>
+              {sharingCodeId === item.id && (
+                <div className="basis-full">
+                  <ShareWithManager codeId={item.id} onClose={() => setSharingCodeId(null)} />
+                </div>
+              )}
             </div>
           ))}
 

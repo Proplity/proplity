@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { safeRedirect } from '@/lib/safeRedirect';
 import {
   ArrowLeft,
   AlertCircle,
@@ -35,7 +36,7 @@ export function CompleteProfileForm({
 }: CompleteProfileFormProps = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get('next');
+  const next = safeRedirect(searchParams.get('next'));
   const auth = useAuth();
 
   const [phoneNumber, setPhoneNumber] = useState('');
