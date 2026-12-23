@@ -57,13 +57,16 @@ export function LandingPage() {
   } = useProperties(searching ? { q: search, limit: 12 } : { limit: 6 });
   // No cards while a new list is loading or failed, so the old ones don't sit under the skeleton.
   const featured = featuredLoading || featuredError ? [] : featuredList;
+  // Read out by screen readers (it sits in a live region), so "no match" is said here too.
   const resultsSummary = featuredLoading
     ? 'Searching…'
-    : featuredError || matchCount === 0
+    : featuredError
       ? ''
-      : `${matchCount} ${matchCount === 1 ? 'property matches' : 'properties match'}${
-          matchCount > featured.length ? `, showing the first ${featured.length}` : ''
-        }`;
+      : matchCount === 0
+        ? 'No properties match'
+        : `${matchCount} ${matchCount === 1 ? 'property matches' : 'properties match'}${
+            matchCount > featured.length ? `, showing the first ${featured.length}` : ''
+          }`;
   const [featuredIndex, setFeaturedIndex] = useState<number | null>(null);
   const runSearch = () => {
     setFeaturedIndex(null);
@@ -690,15 +693,10 @@ export function LandingPage() {
             </div>
           )}
           {!featuredLoading && !featuredError && featured.length === 0 && (
-            <p className="text-center break-words text-gray-500">
-              {searching ? (
-                <>
-                  No properties match &ldquo;{search}&rdquo;. Try a city or an area, like Lekki,
-                  Ikeja or Maitama.
-                </>
-              ) : (
-                'No properties are listed right now — check back soon.'
-              )}
+            <p className="text-center text-gray-500">
+              {searching
+                ? 'Try a city or an area, like Lekki, Ikeja or Maitama.'
+                : 'No properties are listed right now — check back soon.'}
             </p>
           )}
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
