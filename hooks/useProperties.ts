@@ -13,22 +13,37 @@ import type {
   UpdatePropertyInput,
 } from '@/lib/api/types';
 
-export function useProperties(filters?: { city?: string; state?: string; minBedrooms?: number }) {
+export function useProperties(filters?: {
+  city?: string;
+  state?: string;
+  minBedrooms?: number;
+  q?: string;
+  limit?: number;
+}) {
   const [data, setData] = useState<Property[]>([]);
+  // How many properties match the filters in all (the list itself may be capped by `limit`).
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const filterKey = JSON.stringify(filters);
+  // Only the newest request may write its answer, so a slow earlier search cannot overwrite a
+  // later one.
+  const latestRequest = useRef(0);
 
   const refetch = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
     setError(null);
     try {
       const res = await api.properties.list(filters);
+      if (request !== latestRequest.current) return;
       setData(res.data.data);
+      setTotal(res.data.meta?.total ?? res.data.data.length);
     } catch {
+      if (request !== latestRequest.current) return;
       setError('Failed to load properties');
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
     // filters is a plain object literal at call sites -- stringify to avoid
     // an effect loop from a new object reference every render.
@@ -42,7 +57,7 @@ export function useProperties(filters?: { city?: string; state?: string; minBedr
     return () => clearTimeout(timer);
   }, [refetch]);
 
-  return { data, loading, error, refetch };
+  return { data, total, loading, error, refetch };
 }
 
 // Full detail for one property -- units, reviews/reviewStats, latest

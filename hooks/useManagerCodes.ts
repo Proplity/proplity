@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/apiClient';
 import { useApiSubmit } from './useApiSubmit';
-import type { LinkedLandlord, ManagerInviteCode } from '@/lib/api/types';
+import type { LinkedLandlord, ManagerInviteCode, ManagerShare } from '@/lib/api/types';
 
 // LANDLORD's own issued codes.
 export function useManagerCodes() {
@@ -73,4 +73,39 @@ export function useLinkedLandlords() {
   }, [refetch]);
 
   return { data, loading, refetch };
+}
+
+// LANDLORD choosing which of their properties a linked manager looks after (ISS-168).
+export function useManagerShares(codeId: string) {
+  const [data, setData] = useState<ManagerShare | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.managerCodes.shares(codeId);
+      setData(res.data.data);
+    } catch {
+      setError('Could not load your properties');
+    } finally {
+      setLoading(false);
+    }
+  }, [codeId]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      refetch();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [refetch]);
+
+  return { data, loading, error, refetch };
+}
+
+export function useSaveManagerShares(codeId: string) {
+  return useApiSubmit((propertyIds: string[]) =>
+    api.managerCodes.saveShares(codeId, propertyIds).then((res) => res.data.data),
+  );
 }

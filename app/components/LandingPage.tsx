@@ -44,9 +44,43 @@ export function LandingPage() {
   const dashboardPath = user?.role === 'admin' ? '/admin' : '/dashboard';
   const [isDemoOpen, setIsDemoOpen] = useState(false);
   const { data: plans } = usePlans();
-  const { data: allProperties, loading: featuredLoading } = useProperties();
-  const featured = allProperties.slice(0, 6);
+  // The hero search bar: what is typed, and what was last searched for (set when it is submitted).
+  const [searchText, setSearchText] = useState('');
+  const [search, setSearch] = useState('');
+  const searching = search !== '';
+  const {
+    data: featuredList,
+    total: matchCount,
+    loading: featuredLoading,
+    error: featuredError,
+    refetch: reloadFeatured,
+  } = useProperties(searching ? { q: search, limit: 12 } : { limit: 6 });
+  // No cards while a new list is loading or failed, so the old ones don't sit under the skeleton.
+  const featured = featuredLoading || featuredError ? [] : featuredList;
+  // Read out by screen readers (it sits in a live region), so "no match" is said here too.
+  const resultsSummary = featuredLoading
+    ? 'Searching…'
+    : featuredError
+      ? ''
+      : matchCount === 0
+        ? 'No properties match'
+        : `${matchCount} ${matchCount === 1 ? 'property matches' : 'properties match'}${
+            matchCount > featured.length ? `, showing the first ${featured.length}` : ''
+          }`;
   const [featuredIndex, setFeaturedIndex] = useState<number | null>(null);
+  const runSearch = () => {
+    setFeaturedIndex(null);
+    setSearch(searchText.trim());
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById('properties')
+      ?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+  const clearSearch = () => {
+    setFeaturedIndex(null);
+    setSearchText('');
+    setSearch('');
+  };
   const features = [
     {
       icon: Bot,
@@ -137,30 +171,43 @@ export function LandingPage() {
 
             {/* Property Search Bar */}
             <div className="mx-auto mb-8 max-w-3xl">
-              <div className="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:flex-row sm:items-center">
+              <form
+                role="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  runSearch();
+                }}
+                className="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-2xl sm:flex-row sm:items-center"
+              >
                 <div className="flex min-w-0 flex-1 items-center gap-2 px-4">
-                  <Search className="h-5 w-5 shrink-0 text-gray-400" />
+                  <Search className="h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
                   <input
-                    type="text"
+                    type="search"
+                    name="q"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    maxLength={100}
+                    aria-label="Search properties by location"
                     placeholder="Search by location (e.g., Lekki, Victoria Island, Maitama...)"
                     className="w-full min-w-0 py-3 text-gray-700 focus:outline-none"
                   />
                 </div>
-                <Link
-                  href="#properties"
+                <button
+                  type="submit"
                   className="rounded-xl bg-blue-600 px-8 py-3 font-semibold whitespace-nowrap text-white transition-colors hover:bg-blue-700"
                 >
                   Find Property
-                </Link>
-              </div>
+                </button>
+              </form>
               <p className="mt-3 text-sm text-gray-500">
-                🏠 Browse 6 available properties • 🔍 AI-powered search • ✅ Verified listings
+                🏠 Browse available properties • 🔍 Search by area, city or property name • ✅
+                Verified listings
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-4">
               <Link
-                href={user ? dashboardPath : '/login'}
+                href={user ? dashboardPath : '/register'}
                 className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-8 py-4 text-lg font-semibold text-white hover:bg-blue-700"
               >
                 {user ? 'Go to Dashboard' : 'Start Free Trial'}
@@ -585,10 +632,30 @@ export function LandingPage() {
       <section id="properties" className="bg-white py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-16 text-center">
-            <h2 className="mb-4 text-4xl font-bold">Featured Properties Available for Rent</h2>
-            <p className="text-xl text-gray-600">
-              Browse verified properties and apply online in minutes
-            </p>
+            {searching ? (
+              <>
+                <h2 className="mb-4 text-4xl font-bold break-words">
+                  Results for &ldquo;{search}&rdquo;
+                </h2>
+                <p className="min-h-7 text-xl text-gray-600" role="status" aria-live="polite">
+                  {resultsSummary}
+                </p>
+                <button
+                  type="button"
+                  onClick={clearSearch}
+                  className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                >
+                  Clear search
+                </button>
+              </>
+            ) : (
+              <>
+                <h2 className="mb-4 text-4xl font-bold">Featured Properties Available for Rent</h2>
+                <p className="text-xl text-gray-600">
+                  Browse verified properties and apply online in minutes
+                </p>
+              </>
+            )}
           </div>
 
           {featuredLoading && (
@@ -613,9 +680,23 @@ export function LandingPage() {
               ))}
             </div>
           )}
-          {!featuredLoading && featured.length === 0 && (
+          {!featuredLoading && featuredError && (
+            <div role="alert" className="text-center">
+              <p className="text-gray-500">We couldn&apos;t load the properties just now.</p>
+              <button
+                type="button"
+                onClick={() => reloadFeatured()}
+                className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+          {!featuredLoading && !featuredError && featured.length === 0 && (
             <p className="text-center text-gray-500">
-              No properties are listed right now — check back soon.
+              {searching
+                ? 'Try a city or an area, like Lekki, Ikeja or Maitama.'
+                : 'No properties are listed right now — check back soon.'}
             </p>
           )}
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
