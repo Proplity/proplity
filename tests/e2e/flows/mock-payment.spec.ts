@@ -1,4 +1,4 @@
-import { test, expect, type APIRequestContext } from '@playwright/test';
+import { test, expect, type APIRequestContext } from '../helpers/test';
 import { loginAs, SEED_USERS, SEED_PASSWORD } from '../helpers/auth';
 
 // Needs a reachable, seeded database, AND NEXT_PUBLIC_PAYMENTS_MOCK_ENABLED=true

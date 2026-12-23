@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { loginAs, SEED_USERS, SEED_PASSWORD } from '../helpers/auth';
 
 // Needs a reachable, seeded database.
