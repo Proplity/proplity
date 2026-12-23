@@ -232,6 +232,13 @@
     padding: 0.35rem 0;
     text-align: right;
     white-space: normal;
+    /* A long email or reference would otherwise push the card wider than the phone. */
+    overflow-wrap: anywhere;
+  }
+
+  /* Wrapping must not squash the round avatars and badges beside the text. */
+  table.stack-on-phone td .rounded-full {
+    flex-shrink: 0;
   }
 
   table.stack-on-phone td[data-label]::before {
