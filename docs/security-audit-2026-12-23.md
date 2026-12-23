@@ -46,6 +46,8 @@ Both are reproduced by tests that fail on the old code: the new cases in `tests/
 | `fast-uri`, `effect`, `mysql2`, `semver`, `cross-spawn` (13)  | see lockfile | newer patch versions | No: Prisma's command-line tooling, Babel, Stryker. `mysql2` needs a MySQL server in `NO_BACKSLASH_ESCAPES` mode; `cross-spawn` is Windows-only |
 | `tar` (19), `vite` (7), `minimatch` (2), `@vitest/mocker` (2) | dev only     | newer versions       | No: test and build tooling on a developer machine or in CI. The `vite` alert is about a dev server exposed to a network, which `vitest` is not |
 
+Two more alerts were published later the same day (ISS-177): `axios` (high; needs the fetch adapter, an abort signal and a second weakness, none of which the browser client has) and `semver` (medium; needs untrusted version ranges). Moved to 1.21.0 and 7.8.6.
+
 ## Not covered
 
 - A line-by-line read of the other new handlers: witness invitations, the agreement PDF, issue, confirm, void, stamp duty, the admin editors for plans, services, jurisdictions and templates, and `rents/[id]`. Their access rule is the one above and each has API tests.
