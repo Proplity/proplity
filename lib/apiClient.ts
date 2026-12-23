@@ -67,6 +67,7 @@ import type {
   TenantDashboardSummary,
   VendorDashboardSummary,
   AdminBreakdownSummary,
+  AdminContactDetails,
   AdminLegalDocument,
   AdminDashboardSummary,
   AdminReportsSummary,
@@ -584,6 +585,11 @@ export const api = {
           `/api/v1/admin/legal/${key}`,
           body,
         ),
+    },
+    contact: {
+      get: () => apiClient.get<{ data: AdminContactDetails }>('/api/v1/admin/contact'),
+      update: (body: Omit<AdminContactDetails, 'updatedAt' | 'defaults'>) =>
+        apiClient.put<{ data: AdminContactDetails }>('/api/v1/admin/contact', body),
     },
     plans: {
       list: () => apiClient.get<{ data: Plan[] }>('/api/v1/admin/plans'),

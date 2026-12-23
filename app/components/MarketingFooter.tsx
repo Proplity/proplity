@@ -15,7 +15,9 @@ export function MarketingFooter({ onDemoClick }: { onDemoClick?: () => void }) {
     <footer className="bg-gray-900 px-6 py-12 text-gray-400">
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-10 md:grid-cols-4">
         <div>
-          <Logo className="text-white" />
+          <Link href="/" aria-label="Proplity home" className="inline-flex">
+            <Logo className="text-white" />
+          </Link>
           <p className="mt-3 text-xs leading-relaxed text-gray-500">
             Nigeria&apos;s first AI-native property management platform. Built for the realities of
             the modern rental market.

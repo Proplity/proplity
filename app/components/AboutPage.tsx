@@ -157,7 +157,7 @@ export function AboutPage() {
               </p>
             </div>
             <Link
-              href="/login"
+              href="/register"
               className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition-all hover:gap-3"
             >
               Get started today <ArrowRight className="h-4 w-4" />
@@ -364,7 +364,7 @@ export function AboutPage() {
             scalable.
           </blockquote>
           <Link
-            href="/login"
+            href="/register"
             className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition-all hover:gap-3"
           >
             Start with Proplity <ArrowRight className="h-4 w-4" />
@@ -380,7 +380,7 @@ export function AboutPage() {
           operations.
         </p>
         <Link
-          href="/login"
+          href="/register"
           className="rounded-xl bg-white px-8 py-3 text-sm font-bold text-blue-700 shadow-lg transition-colors hover:bg-blue-50"
         >
           Get Free Trial

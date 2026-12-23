@@ -22,6 +22,7 @@ import {
   FileSignature,
   Stamp,
   Scale,
+  Contact,
   Shield,
   User,
   LogOut,
@@ -40,6 +41,7 @@ const TABS = [
   { href: '/admin/agreements', label: 'Rent agreements', icon: FileSignature },
   { href: '/admin/stamp-duty', label: 'Stamp duty', icon: Stamp },
   { href: '/admin/legal', label: 'Terms & Privacy', icon: Scale },
+  { href: '/admin/contact', label: 'Contact details', icon: Contact },
   { href: '/admin/security', label: 'Security', icon: Shield },
   { href: '/admin/settings', label: 'Platform Settings', icon: SlidersHorizontal },
 ];

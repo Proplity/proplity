@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { MarketingFooter } from './MarketingFooter';
 import { MarketingNav } from './MarketingNav';
+import { telHref, whatsappHref, type ContactDetailsView } from '@/lib/contactDefaults';
 import {
   Mail,
   Phone,
@@ -39,27 +40,6 @@ const FAQS = [
   },
 ];
 
-const OFFICES = [
-  {
-    city: 'Lagos',
-    address: '15 Lekki Phase 1, Lagos State, Nigeria',
-    phone: '+234 1 234 5678',
-    email: 'lagos@proplity.com',
-  },
-  {
-    city: 'Abuja',
-    address: 'Plot 43 Maitama District, Abuja, FCT',
-    phone: '+234 9 678 5432',
-    email: 'abuja@proplity.com',
-  },
-  {
-    city: 'Port Harcourt',
-    address: 'GRA Phase 2, Port Harcourt, Rivers State',
-    phone: '+234 8 123 4567',
-    email: 'ph@proplity.com',
-  },
-];
-
 const PORTFOLIO_SIZES = ['1–2 units', '3–10 units', '11–30 units', '31–100 units', '100+ units'];
 
 const HELP_TOPICS = [
@@ -91,7 +71,15 @@ function FaqItem({ q, a }: { q: string; a: string }) {
   );
 }
 
-export function ContactPage() {
+// `details` are the email, phone numbers and offices an admin keeps up to date (Admin > Contact
+// details); an empty one is left out of the page.
+export function ContactPage({
+  details,
+}: {
+  details: Pick<ContactDetailsView, 'email' | 'phone' | 'whatsapp' | 'offices'>;
+}) {
+  const phoneLink = telHref(details.phone);
+  const chatLink = whatsappHref(details.whatsapp);
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -350,29 +338,35 @@ export function ContactPage() {
           {/* Right — contact info sidebar */}
           <div className="space-y-6">
             {/* Direct Contact */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-              <h3 className="mb-4 text-sm font-bold text-gray-900">Direct Contact</h3>
-              <div className="space-y-3">
-                <a
-                  href="mailto:hello@proplity.com"
-                  className="group flex items-center gap-3 text-sm text-gray-700 transition-colors hover:text-blue-600"
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 transition-colors group-hover:bg-blue-100">
-                    <Mail className="h-4 w-4 text-blue-600" />
-                  </div>
-                  hello@proplity.com
-                </a>
-                <a
-                  href="tel:+2341008007765489"
-                  className="group flex items-center gap-3 text-sm text-gray-700 transition-colors hover:text-blue-600"
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 transition-colors group-hover:bg-blue-100">
-                    <Phone className="h-4 w-4 text-blue-600" />
-                  </div>
-                  +234 130 800 PROPLITY
-                </a>
+            {(details.email || phoneLink) && (
+              <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                <h3 className="mb-4 text-sm font-bold text-gray-900">Direct Contact</h3>
+                <div className="space-y-3">
+                  {details.email && (
+                    <a
+                      href={`mailto:${details.email}`}
+                      className="group flex items-center gap-3 text-sm text-gray-700 transition-colors hover:text-blue-600"
+                    >
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 transition-colors group-hover:bg-blue-100">
+                        <Mail className="h-4 w-4 text-blue-600" />
+                      </div>
+                      {details.email}
+                    </a>
+                  )}
+                  {phoneLink && (
+                    <a
+                      href={phoneLink}
+                      className="group flex items-center gap-3 text-sm text-gray-700 transition-colors hover:text-blue-600"
+                    >
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 transition-colors group-hover:bg-blue-100">
+                        <Phone className="h-4 w-4 text-blue-600" />
+                      </div>
+                      {details.phone}
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Help Center */}
             <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -390,81 +384,89 @@ export function ContactPage() {
             </div>
 
             {/* Live Chat */}
-            <div className="rounded-2xl bg-gray-900 p-6 text-white">
-              <div className="mb-2 flex items-center gap-2">
-                <div className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
-                <h3 className="text-sm font-bold">Live Chat</h3>
+            {chatLink && (
+              <div className="rounded-2xl bg-gray-900 p-6 text-white">
+                <div className="mb-2 flex items-center gap-2">
+                  <div className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
+                  <h3 className="text-sm font-bold">Live Chat</h3>
+                </div>
+                <p className="mb-5 text-xs leading-relaxed text-gray-400">
+                  Our support team is also on WhatsApp 24/7. Get instant answers from a real person.
+                </p>
+                <a
+                  href={chatLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-500 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-600"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Chat on WhatsApp
+                </a>
               </div>
-              <p className="mb-5 text-xs leading-relaxed text-gray-400">
-                Our support team is also on WhatsApp 24/7. Get instant answers from a real person.
-              </p>
-              <a
-                href="https://wa.me/2341008007765489"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-500 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-600"
-              >
-                <MessageCircle className="h-4 w-4" />
-                Chat on WhatsApp
-              </a>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* ── Our Offices ── */}
-      <section className="bg-gray-50 px-6 py-16">
-        <div className="mx-auto max-w-5xl">
-          <div className="mb-10 text-center">
-            <h2 className="mb-2 text-2xl font-bold text-gray-900">Our Offices</h2>
-            <p className="text-sm text-gray-500">Drop by and say hello at any of our hubs</p>
-          </div>
+      {details.offices.length > 0 && (
+        <section className="bg-gray-50 px-6 py-16">
+          <div className="mx-auto max-w-5xl">
+            <div className="mb-10 text-center">
+              <h2 className="mb-2 text-2xl font-bold text-gray-900">Our Offices</h2>
+              <p className="text-sm text-gray-500">Drop by and say hello at any of our hubs</p>
+            </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {OFFICES.map((office) => (
-              <div
-                key={office.city}
-                className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <div className="mb-4 flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50">
-                    <MapPin className="h-4 w-4 text-blue-600" />
-                  </div>
-                  <h3 className="font-bold text-gray-900">{office.city}</h3>
-                </div>
-
-                <div className="mb-5 space-y-2">
-                  <p className="text-sm leading-relaxed text-gray-600">{office.address}</p>
-                  <a
-                    href={`tel:${office.phone}`}
-                    className="flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-blue-600"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-gray-400" />
-                    {office.phone}
-                  </a>
-                  <a
-                    href={`mailto:${office.email}`}
-                    className="flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-blue-600"
-                  >
-                    <Mail className="h-3.5 w-3.5 text-gray-400" />
-                    {office.email}
-                  </a>
-                </div>
-
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
+            <div className="flex flex-wrap justify-center gap-6">
+              {details.offices.map((office, i) => (
+                <div
+                  key={`${office.city}-${i}`}
+                  className="w-full rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]"
                 >
-                  View on Map
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            ))}
+                  <div className="mb-4 flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50">
+                      <MapPin className="h-4 w-4 text-blue-600" />
+                    </div>
+                    <h3 className="font-bold text-gray-900">{office.city}</h3>
+                  </div>
+
+                  <div className="mb-5 space-y-2">
+                    <p className="text-sm leading-relaxed text-gray-600">{office.address}</p>
+                    {telHref(office.phone) && (
+                      <a
+                        href={telHref(office.phone)!}
+                        className="flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-blue-600"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-gray-400" />
+                        {office.phone}
+                      </a>
+                    )}
+                    {office.email && (
+                      <a
+                        href={`mailto:${office.email}`}
+                        className="flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-blue-600"
+                      >
+                        <Mail className="h-3.5 w-3.5 text-gray-400" />
+                        {office.email}
+                      </a>
+                    )}
+                  </div>
+
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
+                  >
+                    View on Map
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ── FAQ ── */}
       <section id="faq" className="scroll-mt-16 bg-white px-6 py-16">
