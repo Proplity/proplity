@@ -84,6 +84,7 @@ import type {
   MaintenanceSchedule,
   UpdateScheduleInput,
   ManagerInviteCode,
+  ManagerShare,
   Message,
   Note,
   Notice,
@@ -834,6 +835,13 @@ export const api = {
     setStatus: (id: string, status: 'ACTIVE' | 'DEACTIVATED') =>
       apiClient.patch<{ data: ManagerInviteCode }>(`/api/v1/manager-codes/${id}`, { status }),
     linked: () => apiClient.get<{ data: LinkedLandlord[] }>('/api/v1/manager-codes/linked'),
+    shares: (id: string) =>
+      apiClient.get<{ data: ManagerShare }>(`/api/v1/manager-codes/${id}/properties`),
+    saveShares: (id: string, propertyIds: string[]) =>
+      apiClient.put<{ data: { shared: number; removed: number } }>(
+        `/api/v1/manager-codes/${id}/properties`,
+        { propertyIds },
+      ),
     redeem: (code: string) =>
       apiClient.post<{ data: ManagerInviteCode }>('/api/v1/manager-codes/redeem', { code }),
   },

@@ -903,6 +903,21 @@ export type ManagerInviteCode = {
   createdAt: string;
 };
 
+// What a landlord sees when choosing which properties a linked manager looks after (ISS-168).
+export type ManagerShare = {
+  manager: { id: string; name: string };
+  active: boolean;
+  properties: {
+    id: string;
+    name: string;
+    city: string;
+    state: string;
+    shared: boolean;
+    /** Somebody else looks after it, so it cannot be ticked here. */
+    managedBy: { id: string; name: string } | null;
+  }[];
+};
+
 export type AdCampaign = {
   id: string;
   propertyId: string;
