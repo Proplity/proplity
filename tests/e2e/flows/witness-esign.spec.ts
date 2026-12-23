@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 
 // The page a witness reaches from the emailed link. The API answers are mocked so the page can be
 // seen in each state whatever the database holds; the API itself is covered by

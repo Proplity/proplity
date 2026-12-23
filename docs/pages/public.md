@@ -6,19 +6,19 @@ needs a session (`proxy.ts`). The components behind them are in
 
 ## Marketing site
 
-| Route             | File                      | Description                                                                                                                                                                |
-| :---------------- | :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`               | `page.tsx`                | Home page (`HomeLanding` → `LandingPage`). If proxy sent a signed-in visitor here with `?from=`, sends them back to where they were going once the silent refresh finishes |
-| `/about`          | `about/page.tsx`          | About Proplity                                                                                                                                                             |
-| `/contact`        | `contact/page.tsx`        | Contact form; its message is emailed to the team (`POST /api/v1/contact`, ISS-133)                                                                                         |
-| `/terms`          | `terms/page.tsx`          | Terms of Service, the admin's saved text or the built-in draft; "Coming soon" if the text cannot be read                                                                   |
-| `/privacy`        | `privacy/page.tsx`        | Privacy Policy, the same way                                                                                                                                               |
-| `/pricing`        | `pricing/page.tsx`        | Plans, read from the admin-edited plan table (price, units, users, extra-unit price, credits). Redirects to `/` unless `NEXT_PUBLIC_SUBSCRIPTIONS_ENABLED=true`            |
-| `/checkout`       | `checkout/page.tsx`       | Subscription checkout for a chosen plan (`?plan=<key>&cycle=yearly`); shows the same price the server charges, extra units included. Same flag as pricing                  |
-| `/for-tenants`    | `for-tenants/page.tsx`    | Landing page for tenants                                                                                                                                                   |
-| `/for-landlords`  | `for-landlords/page.tsx`  | Landing page for landlords                                                                                                                                                 |
-| `/for-vendors`    | `for-vendors/page.tsx`    | Landing page for service providers                                                                                                                                         |
-| `/proplity-guide` | `proplity-guide/page.tsx` | The in-app platform guide: every role and screen with screenshots (content in `guide-content.ts`, copied from `docs/proplity-guide.html`)                                  |
+| Route             | File                      | Description                                                                                                                                                                                   |
+| :---------------- | :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`               | `page.tsx`                | Home page (`HomeLanding` → `LandingPage`). If proxy sent a signed-in visitor here with `?from=`, sends them back to where they were going once the silent refresh finishes                    |
+| `/about`          | `about/page.tsx`          | About Proplity                                                                                                                                                                                |
+| `/contact`        | `contact/page.tsx`        | Contact form; its message is emailed to the team (`POST /api/v1/contact`, ISS-133). The email, phone, WhatsApp number and offices come from Admin > Contact details; an empty one is left out |
+| `/terms`          | `terms/page.tsx`          | Terms of Service, the admin's saved text or the built-in draft; "Coming soon" if the text cannot be read                                                                                      |
+| `/privacy`        | `privacy/page.tsx`        | Privacy Policy, the same way                                                                                                                                                                  |
+| `/pricing`        | `pricing/page.tsx`        | Plans, read from the admin-edited plan table (price, units, users, extra-unit price, credits). Redirects to `/` unless `NEXT_PUBLIC_SUBSCRIPTIONS_ENABLED=true`                               |
+| `/checkout`       | `checkout/page.tsx`       | Subscription checkout for a chosen plan (`?plan=<key>&cycle=yearly`); shows the same price the server charges, extra units included. Same flag as pricing                                     |
+| `/for-tenants`    | `for-tenants/page.tsx`    | Landing page for tenants                                                                                                                                                                      |
+| `/for-landlords`  | `for-landlords/page.tsx`  | Landing page for landlords                                                                                                                                                                    |
+| `/for-vendors`    | `for-vendors/page.tsx`    | Landing page for service providers                                                                                                                                                            |
+| `/proplity-guide` | `proplity-guide/page.tsx` | The in-app platform guide: every role and screen with screenshots (content in `guide-content.ts`, copied from `docs/proplity-guide.html`)                                                     |
 
 ## Sign-in and accounts
 

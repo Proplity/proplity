@@ -151,7 +151,7 @@ export function PublicPropertyDetail({ propertyId, hideNav = false }: PublicProp
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
 
-  const dashboardHref = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/login';
+  const dashboardHref = user ? (user.role === 'admin' ? '/admin' : '/dashboard') : '/register';
 
   // Already signed in -- go straight to the real dashboard page instead of
   // asking for a login that would just come straight back here anyway.

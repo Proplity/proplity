@@ -67,6 +67,7 @@ import type {
   TenantDashboardSummary,
   VendorDashboardSummary,
   AdminBreakdownSummary,
+  AdminContactDetails,
   AdminLegalDocument,
   AdminDashboardSummary,
   AdminReportsSummary,
@@ -83,6 +84,7 @@ import type {
   MaintenanceSchedule,
   UpdateScheduleInput,
   ManagerInviteCode,
+  ManagerShare,
   Message,
   Note,
   Notice,
@@ -211,8 +213,14 @@ export type UploadPlan =
 
 export const api = {
   properties: {
-    list: (params?: { city?: string; state?: string; minBedrooms?: number }) =>
-      apiClient.get<Paginated<Property>>('/api/v1/properties', { params }),
+    list: (params?: {
+      city?: string;
+      state?: string;
+      minBedrooms?: number;
+      /** Free text: every word must be in the name, address, city or state (any case). */
+      q?: string;
+      limit?: number;
+    }) => apiClient.get<Paginated<Property>>('/api/v1/properties', { params }),
     mine: (params?: { page?: number; limit?: number }) =>
       apiClient.get<Paginated<Property>>('/api/v1/properties', {
         params: { scope: 'mine', ...params },
@@ -584,6 +592,11 @@ export const api = {
           body,
         ),
     },
+    contact: {
+      get: () => apiClient.get<{ data: AdminContactDetails }>('/api/v1/admin/contact'),
+      update: (body: Omit<AdminContactDetails, 'updatedAt' | 'defaults'>) =>
+        apiClient.put<{ data: AdminContactDetails }>('/api/v1/admin/contact', body),
+    },
     plans: {
       list: () => apiClient.get<{ data: Plan[] }>('/api/v1/admin/plans'),
       create: (body: PlanInput) => apiClient.post<{ data: Plan }>('/api/v1/admin/plans', body),
@@ -828,6 +841,13 @@ export const api = {
     setStatus: (id: string, status: 'ACTIVE' | 'DEACTIVATED') =>
       apiClient.patch<{ data: ManagerInviteCode }>(`/api/v1/manager-codes/${id}`, { status }),
     linked: () => apiClient.get<{ data: LinkedLandlord[] }>('/api/v1/manager-codes/linked'),
+    shares: (id: string) =>
+      apiClient.get<{ data: ManagerShare }>(`/api/v1/manager-codes/${id}/properties`),
+    saveShares: (id: string, propertyIds: string[]) =>
+      apiClient.put<{ data: { shared: number; removed: number } }>(
+        `/api/v1/manager-codes/${id}/properties`,
+        { propertyIds },
+      ),
     redeem: (code: string) =>
       apiClient.post<{ data: ManagerInviteCode }>('/api/v1/manager-codes/redeem', { code }),
   },

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { loginAs } from '../helpers/auth';
 
 // Regression coverage for mobile-responsiveness fixes: the public

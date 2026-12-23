@@ -1,4 +1,4 @@
-import { test, expect, type APIRequestContext } from '@playwright/test';
+import { test, expect, type APIRequestContext } from '../helpers/test';
 
 // Manager sign-up consumes a one-use invite code, so each run asks the seeded
 // landlord for a fresh one instead of sharing DEMO-CODE (which a previous run,

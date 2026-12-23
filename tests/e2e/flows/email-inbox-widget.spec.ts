@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 
 // Needs NEXT_PUBLIC_EMAIL_INBOX_ENABLED=true (see lib/email.ts). Skips
 // itself otherwise rather than failing.

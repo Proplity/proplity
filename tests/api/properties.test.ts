@@ -102,6 +102,51 @@ describe('properties: public browsing (default, unauthenticated)', () => {
     expect(names).toContain('Pricey Property');
     expect(names).not.toContain('Cheap Property');
   });
+
+  it('searches the name, address, city and state in any case, with every word required (q)', async () => {
+    await createProperty({
+      name: 'Quillon Court',
+      address: '5 Ravenscroft Road',
+      city: 'Ikeja',
+      state: 'Lagos',
+      isPublished: true,
+    });
+    await createProperty({
+      name: 'Marlowe Heights',
+      address: '9 Tern Avenue',
+      city: 'Maitama',
+      state: 'FCT',
+      isPublished: true,
+    });
+    await createProperty({ name: 'Quillon Hidden', isPublished: false });
+    await createProperty({
+      name: 'Quillon Pending',
+      isPublished: true,
+      moderationStatus: 'PENDING_REVIEW',
+    });
+
+    const search = async (q: string) => {
+      const res = await apiFetch<{ data: { name: string }[]; meta: { total: number } }>(
+        `/api/v1/properties?q=${encodeURIComponent(q)}`,
+      );
+      expect(res.status).toBe(200);
+      return { names: res.body.data.map((p) => p.name), total: res.body.meta.total };
+    };
+
+    // The name, in any case. An unpublished or unapproved listing never turns up in a search.
+    expect(await search('quillon')).toEqual({ names: ['Quillon Court'], total: 1 });
+    // The address, the city and the state.
+    expect((await search('RAVENSCROFT')).names).toEqual(['Quillon Court']);
+    expect((await search('maitama')).names).toEqual(['Marlowe Heights']);
+    expect((await search('fct')).names).toEqual(['Marlowe Heights']);
+    // Every word has to match somewhere: a name word and a city word together, or nothing.
+    expect((await search('court ikeja')).names).toEqual(['Quillon Court']);
+    expect(await search('quillon maitama')).toEqual({ names: [], total: 0 });
+    // A blank search filters nothing.
+    expect((await search('   ')).names).toEqual(
+      expect.arrayContaining(['Quillon Court', 'Marlowe Heights']),
+    );
+  });
 });
 
 describe('properties: scope=mine', () => {

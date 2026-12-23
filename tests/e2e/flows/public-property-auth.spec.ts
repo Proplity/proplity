@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { loginAs, SEED_USERS, SEED_PASSWORD } from '../helpers/auth';
 
 // Needs a reachable, seeded database.
@@ -79,10 +79,15 @@ test('signed-in user sees "Go to Dashboard" (not "Get Started") on marketing pag
   }
 });
 
-test('signed-out visitor still sees "Get Started" -> /login on marketing pages', async ({
+test('signed-out visitor sees "Get Started" -> the account-type page on marketing pages', async ({
   page,
 }) => {
   await page.goto('/pricing');
   const cta = page.getByRole('link', { name: 'Get Started' }).first();
-  await expect(cta).toHaveAttribute('href', '/login');
+  await expect(cta).toHaveAttribute('href', '/register');
+  await cta.click();
+  await expect(page.getByText('Choose your account type to get started')).toBeVisible();
+  for (const role of ['Landlord', 'Manager', 'Tenant']) {
+    await expect(page.getByText(role, { exact: false }).first()).toBeVisible();
+  }
 });

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { withAuth } from '@/lib/api/withAuth';
 import { handleApiError } from '@/lib/api/errors';
 import { parseCsv } from '@/lib/csv';
-import { parseXlsx } from '@/lib/xlsx';
+import { SpreadsheetError, parseXlsx } from '@/lib/xlsx';
 import { parsePortfolio } from '@/lib/portfolioImport';
 import { ImportHasIssuesError, commitImport, previewImport } from '@/lib/portfolioImportRun';
 import { PlanLimitError } from '@/lib/plans';
@@ -66,6 +66,9 @@ export const POST = withAuth(
 
       return NextResponse.json({ data: { summary } }, { status: 201 });
     } catch (err) {
+      if (err instanceof SpreadsheetError) {
+        return NextResponse.json({ error: err.message, code: 'BAD_FILE' }, { status: 400 });
+      }
       if (err instanceof ImportHasIssuesError) {
         return NextResponse.json(
           {

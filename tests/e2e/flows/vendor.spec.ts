@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../helpers/test';
 import { loginAs } from '../helpers/auth';
 
 // Needs a reachable, seeded database. prisma/seed.ts assigns vendor@proplity.com

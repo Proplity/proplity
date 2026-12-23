@@ -397,6 +397,18 @@ export type AdminLegalDocument = {
   updatedAt: string | null;
 };
 
+/** The public Contact page's details as the admin editor reads them (GET /admin/contact). */
+export type ContactOfficeInput = { city: string; address: string; phone: string; email: string };
+export type AdminContactDetails = {
+  email: string;
+  phone: string;
+  whatsapp: string;
+  offices: ContactOfficeInput[];
+  updatedAt: string | null;
+  /** The built-in details, for the "use the built-in details" button. */
+  defaults: Omit<AdminContactDetails, 'updatedAt' | 'defaults'>;
+};
+
 /** Platform Settings as the admin screen reads them: the settings plus what the deployment allows. */
 export type AdminPlatformSettings = PlatformSettings & {
   deploymentAllows: { autopay: boolean; retention: boolean };
@@ -889,6 +901,21 @@ export type ManagerInviteCode = {
   landlord?: { id: string; name: string } | null;
   linkedAt: string | null;
   createdAt: string;
+};
+
+// What a landlord sees when choosing which properties a linked manager looks after (ISS-168).
+export type ManagerShare = {
+  manager: { id: string; name: string };
+  active: boolean;
+  properties: {
+    id: string;
+    name: string;
+    city: string;
+    state: string;
+    shared: boolean;
+    /** Somebody else looks after it, so it cannot be ticked here. */
+    managedBy: { id: string; name: string } | null;
+  }[];
 };
 
 export type AdCampaign = {
