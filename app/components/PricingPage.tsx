@@ -316,13 +316,13 @@ export function PricingPage() {
         </p>
         <div className="flex flex-wrap justify-center gap-4">
           <Link
-            href="/login"
+            href="/register"
             className="rounded-xl border-2 border-white px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-blue-700"
           >
             Start Free Trial
           </Link>
           <Link
-            href="/login"
+            href="/contact"
             className="rounded-xl border border-white/30 bg-white/10 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
           >
             Schedule Demo

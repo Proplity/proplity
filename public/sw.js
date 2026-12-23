@@ -99,12 +99,13 @@ self.addEventListener('fetch', (event) => {
             }
             return networkRes;
           })
-          .catch(() =>
-            new Response('', {
-              status: 503,
-              statusText: 'Offline',
-              headers: { 'Content-Type': assetContentType(url.pathname) },
-            }),
+          .catch(
+            () =>
+              new Response('', {
+                status: 503,
+                statusText: 'Offline',
+                headers: { 'Content-Type': assetContentType(url.pathname) },
+              }),
           );
       }),
     );
